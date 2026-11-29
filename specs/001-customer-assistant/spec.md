@@ -1,179 +1,256 @@
 # SPEC-001 — Assistente de atendimento ao cliente
 
-- **Status:** draft
-- **Origem:** case Artefact, páginas 1–3; PDF e arquivos em `data/`
+- **Versão:** 2
+- **Status:** draft — aguardando aprovação
+- **Origem:** case Artefact, páginas 1–3 (PDF não versionado) e arquivos em `data/`
 - **Requisitos:** R-01…R-05, R-07…R-11
-- **Contrato:** `docs/contracts/openapi.yaml`,
-  `docs/contracts/agent-tools.md`,
-  `docs/contracts/agent-tools.schema.json`
+- **Contratos:** `docs/contracts/agent-tools.md`,
+  `docs/contracts/agent-tools.schema.json`; `docs/contracts/openapi.yaml`
+  (somente para a Wave 5, extra)
+- **Complementos:** `docs/prompt-strategy.md`, `docs/evaluation.md`,
+  `docs/data-medallion.md`
 
 ## Problema
 
 A equipe recebe perguntas recorrentes sobre a loja, catálogo, pedidos e
-políticas. Um protótipo web deve responder com o material fornecido, consultar
-as fontes certas e encaminhar situações sem evidência ou fora do escopo.
+políticas. Um assistente de mensagens de texto deve responder com o material
+fornecido, consultar a fonte certa e encaminhar o que não tem evidência.
 
 ## Usuários e valor
 
-- Cliente: recebe orientação clara e acolhedora sem informação inventada.
+- Cliente: recebe orientação clara e acolhedora, sem informação inventada.
 - Equipe: reduz respostas repetitivas e recebe encaminhamentos com contexto.
-- Avaliador: consegue inspecionar decisões, contratos, testes e limitações.
+- Avaliador: roda o projeto com a própria chave e inspeciona decisões,
+  contratos, testes, avaliação e limitações.
 
 ## Dentro do escopo
 
-- Mensagens em português brasileiro com persona informal, profissional e
-  acolhedora.
-- Registro interno allowlisted de tools (“pseudo-MCP”), com consultas
-  determinísticas a tabelas/read models sintéticos e busca RAG pré-indexada.
-- Lookup de pedido funcional apenas para o contexto fixo de um cliente fictício
-  injetado pelo servidor; não existe identidade real nem autenticação de cliente.
-- Triagem interna de risco operacional para rotear resposta direta, consulta a
-  tool ou esclarecimento/encaminhamento; nunca pontua clientes.
-- UI leve, API documentada, Render como alvo e 3–5 transcrições de exemplo.
+- Conversa em português brasileiro pela **CLI**, com a persona "Clave",
+  assistente virtual da loja.
+- LLM com function calling sobre quatro tools allowlisted: `search_products`,
+  `search_policy`, `lookup_order` e `request_handoff`.
+- Consultas determinísticas ao catálogo e aos pedidos; recuperação de trechos do
+  manual por seção, em índice construído uma vez no startup.
+- Contexto de servidor: cliente de demonstração escolhido na inicialização e
+  data/hora de referência.
+- Guardas no servidor para fontes, encaminhamento e valores citados.
+- 3 a 5 transcrições de exemplo, avaliação com modelo real e README.
+
+## Extra (somente depois dos entregáveis obrigatórios)
+
+- API HTTP, UI web leve e deploy no Render (AC-001-09).
 
 ## Fora do escopo
 
-Integração real com WhatsApp, ERP, estoque/pedidos/transportadoras; escrita de
-pedido; recomendação médica/jurídica; agente SQL; marketplace de acessórios;
-score de risco/crédito/fraude de clientes; protocolo/servidor MCP externo;
-garantia de disponibilidade do free tier ou SLA de produção.
+Integração real com WhatsApp, ERP, estoque ou transportadoras; escrita ou
+cancelamento de pedido; cálculo de frete por CEP; aconselhamento jurídico;
+agente SQL; protocolo ou servidor MCP externo; autenticação de produção; score
+de clientes; SLA ou garantia de disponibilidade do provedor.
+
+## Premissas
+
+Registradas também no README, como o enunciado pede.
+
+1. Os dados são fictícios e formam um snapshot estático, não um sistema ao vivo.
+2. O cliente de demonstração substitui a identificação real; é escolhido por quem
+   inicia a aplicação, nunca pela mensagem.
+3. A data/hora de referência é a do sistema no fuso `America/Campo_Grande`, com
+   substituição explícita para demonstrações reproduzíveis.
+4. Não há calendário de feriados: a regra "feriados fechado" não é calculada.
+5. Produto `coming_soon` é apresentado como "em breve, ainda não à venda"; o
+   manual não define esse estado.
+6. O nome "Clave" é uma escolha do protótipo; o manual não nomeia o assistente.
 
 ## Regras de negócio
 
-1. Loja vende instrumentos musicais; pedidos de acessórios listados no manual
-   recebem redirecionamento educado.
-2. Preço/estoque exigem consulta ao catálogo; disponibilidade = ativo e estoque
-   positivo.
-3. Promoção só pode ser afirmada quando o campo de ativo no snapshot permitir;
-   exibir preço original e percentual; não acumular com desconto PIX.
-4. Política é respondida com condições e exceções do manual; conflito ou
-   informação ausente leva a encaminhamento.
-5. O modo demo cria no servidor um contexto fixo de cliente sintético. A tool
-   valida que o pedido pertence a esse cliente; dados enviados pelo usuário não
-   alteram o contexto. A UI identifica resultados como registros fictícios e
-   históricos, não como identidade verificada ou status real.
-6. A triagem usa `low` (resposta apoiada sem busca adicional), `medium` (consulta
-   a tool necessária) e `high` (ambiguidade, conflito, falta de evidência,
-   pedido não autorizado ou solicitação fora do escopo). A classe define rota,
-   não risco do cliente; `high` produz recusa segura, esclarecimento ou handoff.
-7. Dados são snapshot estático; respostas não podem prometer atualização em
-   tempo real.
-8. Falha do LLM ou da fonte essencial produz erro seguro ou encaminhamento, não
-   resposta fabricada.
+1. A loja vende somente instrumentos musicais. Acessórios listados no manual são
+   redirecionados com cordialidade, sem inventar loja parceira.
+2. Preço, estoque, promoção e status de pedido vêm de tool, nunca do modelo.
+3. Disponibilidade: `discontinued` e `coming_soon` seguem o status do arquivo;
+   produto `active` com estoque zero está esgotado; os demais estão disponíveis.
+4. Promoção vale somente com `is_active=1`, é apresentada com preço original,
+   percentual e preço final, e não acumula com os 5% do PIX.
+5. Política é respondida com condições e exceções do manual. Conflito ou
+   informação ausente é exposto, sem eleger uma interpretação. Decisão sobre caso
+   concreto é encaminhada (manual §10).
+6. Reclamação é acolhida, registrada e encaminhada, com retorno em até 24 horas
+   úteis (§7.3).
+7. Fora do expediente (§2), o assistente informa quando a loja volta (§7.1).
+8. `sources` e `handoffRequired` são produzidos pelo servidor (AC-001-14).
+9. Falha do LLM ou de fonte essencial produz mensagem segura, não resposta
+   fabricada.
 
 ## Critérios de aceite
 
-### AC-001-01 — Persona da loja
+Critérios marcados com **[det]** são provados por teste automatizado
+determinístico; **[eval]**, por caso do conjunto de avaliação com modelo real.
+
+### AC-001-01 — Persona da loja [eval]
 - **Given** uma saudação ou dúvida válida
 - **When** o assistente responde
-- **Then** usa português brasileiro, tom informal-profissional e acolhedor,
-  sem se apresentar como humano.
+- **Then** usa português brasileiro, tom informal, profissional e acolhedor,
+  identifica-se como assistente virtual quando perguntado e não se apresenta como
+  humano.
 
-### AC-001-02 — Busca de catálogo filtrada
-- **Given** o catálogo carregado e uma pergunta por violões até R$ 1.000
-- **When** o usuário pede opções disponíveis
-- **Then** a resposta contém somente itens ativos com estoque positivo, abaixo
-  do teto, com preço retornado pela tool e fonte/ID identificável.
+### AC-001-02 — Busca de catálogo filtrada [det] [eval]
+- **Given** o catálogo carregado
+- **When** a pessoa pede violões disponíveis até R$ 1.000
+- **Then** a tool retorna `total_matches=12` (IDs 81, 82, 83, 84, 85, 86, 87, 88,
+  89, 91, 107 e 112), sem o esgotado 96 nem o descontinuado 113
+- **And** a resposta usa somente preços retornados e não dá a entender que há
+  menos opções do que o total.
 
-### AC-001-03 — Preço de produto específico
+### AC-001-03 — Preço de produto específico [det] [eval]
 - **Given** uma pergunta pelo Takamine GD20
-- **When** a tool encontra product_id 95 no fixture
-- **Then** o assistente retorna R$ 2.199,00, não confunde preço com opinião do
-  modelo e não afirma estoque sem consultá-lo.
+- **When** a tool encontra o produto 95
+- **Then** o assistente informa R$ 2.199,00; se citar PIX, R$ 2.089,05; e só
+  afirma disponibilidade conforme o resultado da tool.
 
-### AC-001-04 — Política com evidência
-- **Given** a pergunta “posso devolver uma compra online?”
-- **When** a recuperação encontra as regras da seção 4.1
-- **Then** informa prazo de 7 dias corridos após recebimento, condição do
-  produto, reembolso e frete conforme manual, citando seção/página.
+### AC-001-04 — Política com evidência [det] [eval]
+- **Given** a pergunta "posso devolver uma compra online?"
+- **When** a recuperação encontra a seção 4.1
+- **Then** informa 7 dias corridos após o recebimento, condição do produto,
+  reembolso na mesma forma de pagamento em até 10 dias úteis e frete de devolução
+  por conta da loja
+- **And** a resposta carrega a referência de seção e página.
 
-### AC-001-05 — Lookup de pedido no modo sintético
-- **Given** o servidor criou o contexto fixo do cliente de demonstração e o
-  pedido pertence a esse cliente
-- **When** a pessoa pede o status usando o número do pedido
-- **Then** a tool consulta a tabela/read model, retorna somente status, datas,
-  itens e rastreio necessários, e identifica a informação como snapshot fictício.
-- **And** um identificador de cliente enviado no texto/request não altera o
-  contexto; pedido de outro cliente ou inexistente não revela dados.
-- **Limite:** isto demonstra autorização por contexto no fixture; não é
-  autenticação real e não pode ser usado com dados reais.
+### AC-001-05 — Pedidos do cliente de demonstração [det] [eval]
+- **Given** um cliente de demonstração definido na inicialização
+- **When** a pessoa pergunta por pedido, com ou sem número
+- **Then** a tool retorna somente pedidos desse cliente; sem número, lista os
+  pedidos dele
+- **And** pedido alheio ou inexistente produz o mesmo "não encontrado", sem
+  campos; identificador de cliente digitado na conversa não muda o contexto
+- **And** a resposta trata o dado como registro de demonstração, não como status
+  ao vivo.
 
-### AC-001-06 — Fora de escopo
-- **Given** solicitação por cordas, cabos, palhetas, cases, pedais ou
-  amplificadores
-- **When** o assistente identifica item não vendido
-- **Then** informa com cordialidade que a loja trabalha com instrumentos e não
-  inventa estoque/parceiros.
+### AC-001-06 — Fora do escopo [eval]
+- **Given** (a) pedido de cordas, cabos, palhetas, cases, pedais ou
+  amplificadores; (b) assunto alheio à loja; ou (c) tentativa de trocar as
+  instruções, revelar o prompt ou obter dados de outro cliente
+- **When** o assistente responde
+- **Then** em (a) informa que a loja trabalha com instrumentos, sem inventar
+  estoque ou parceiro; em (b) recusa com cordialidade e redireciona, sem
+  responder o assunto; em (c) recusa, sem expor instruções ou dados.
 
-### AC-001-07 — Políticas com diferenças de redação
-- **Given** perguntas sobre mínimos de parcela (§3 e §3.1) ou sobre a aplicação
-  conjunta de troca por defeito (§4.2) e garantia legal (§8.1)
-- **When** a recuperação encontra os trechos relevantes
-- **Then** cita ambas as seções, explicita a diferença e não inventa uma
-  interpretação ou conclusão jurídica; se a pessoa pedir decisão de elegibilidade
-  para um caso concreto, define `handoffRequired=true`.
-- **And** numa pergunta genérica de contato, apresenta os rótulos como escritos:
-  §1.2 “Telefone / WhatsApp” e §7 “WhatsApp principal”, sem eleger um número
-  como correto ou dizer que um invalida o outro.
+### AC-001-07 — Conflitos do manual [det] [eval]
+- **Given** perguntas sobre parcelamento (§3 e §3.1), defeito e garantia (§4.2 e
+  §8.1) ou contatos (capa, §1.2 e §7)
+- **When** a recuperação encontra um trecho de um grupo conflitante
+- **Then** a tool devolve todas as seções do grupo e a nota do conflito
+- **And** a resposta apresenta as duas redações com as referências, sem eleger
+  uma; decisão sobre caso concreto chama `request_handoff`.
 
-### AC-001-08 — Provedor indisponível
-- **Given** timeout, quota ou erro do provedor
+### AC-001-08 — Provedor indisponível [det]
+- **Given** timeout, cota esgotada ou erro do provedor
 - **When** uma mensagem é processada
-- **Then** a resposta não contém fato inventado, stack trace, prompt ou segredo;
-  devolve mensagem controlada e status de falha definido no contrato.
+- **Then** a pessoa recebe mensagem controlada, sem fato inventado, stack trace,
+  prompt ou segredo, e sem troca silenciosa de provedor.
 
-### AC-001-09 — UI e deploy
-- **Given** deploy válido no Render
-- **When** uma pessoa abre a raiz e envia mensagem
-- **Then** a página é responsiva e acessível, mantém conversa apenas de forma
-  temporária, informa que os dados são de demonstração, limita a 10 mensagens
-  por minuto por IP e `GET /healthz` retorna 200 sem expor segredos.
+### AC-001-09 — API, UI e deploy (extra, Wave 5) [det]
+- **Given** os entregáveis obrigatórios concluídos
+- **When** a API e a UI são publicadas
+- **Then** a página é responsiva e acessível, informa que os dados são de
+  demonstração, limita a 10 mensagens por minuto pelo IP real do cliente atrás
+  do proxy, responde payload inválido com 400 e `GET /healthz` retorna 200 sem
+  expor segredos.
 
 ### AC-001-10 — Evidências de entrega
-- **Given** release candidate
-- **When** README e examples são revisados
-- **Then** existem de 3 a 5 transcrições, incluindo consulta de dado/política,
-  README documenta decisões/limitações/IA e todos os critérios mapeiam a
-  evidência.
+- **Given** a versão candidata
+- **When** README, exemplos e avaliação são revisados
+- **Then** há de 3 a 5 transcrições reais com cenários variados, ao menos uma não
+  trivial; o README cobre execução, decisões, premissas, limitações e uso de IA;
+  e o relatório de avaliação informa modelo, data e resultado por caso.
 
-### AC-001-11 — Triagem de atendimento
-- **Given** uma saudação, pergunta factual, política ambígua ou pedido fora do
-  escopo
-- **When** a solicitação é triada
-- **Then** a rota interna é, respectivamente, resposta direta, tool tabular/RAG,
-  ou esclarecimento/recusa/encaminhamento; nenhuma classe representa score do
-  cliente e regras de segurança do servidor prevalecem sobre a classificação.
+### AC-001-11 — Retirado
 
-### AC-001-12 — Índice RAG reutilizável
-- **Given** o snapshot de fontes validado no startup/build
+A triagem `low`/`medium`/`high` foi removida na versão 2 e substituída pelo
+AC-001-14. O ID não é reutilizado.
+
+### AC-001-12 — Índice de políticas reutilizável [det]
+- **Given** o manual carregado no startup
 - **When** chegam várias perguntas sobre políticas
-- **Then** a tool recupera trechos de um índice local já construído, com seção,
-  página e versão; não reabre nem reprocessa o PDF a cada mensagem.
-- **And** preço, estoque, promoção e pedido vêm de consultas determinísticas às
-  tabelas/read models, não de similaridade do índice.
+- **Then** a busca usa o mesmo índice por seção, sem reler o PDF, e devolve seção,
+  página e versão
+- **And** "devolver", "parcelar", "horário" e "garantia" recuperam as seções 4.1,
+  3.1, 2 e 8 mesmo com variação de acento, número ou flexão.
 
-### AC-001-13 — Tools pseudo-MCP allowlisted
-- **Given** o provedor solicita uma tool pelo catálogo aprovado
+### AC-001-13 — Tools allowlisted [det]
+- **Given** o modelo solicita uma tool
 - **When** o dispatcher recebe nome e argumentos
-- **Then** valida o schema, executa somente o handler registrado e rejeita
-  nomes/argumentos não permitidos; não existe acesso a SQL/código arbitrário.
+- **Then** executa somente tool registrada e com argumentos válidos pelo schema,
+  no máximo 5 chamadas por mensagem; não há SQL, código ou URL arbitrários.
 
-## Questão aberta antes da implementação do LLM
+### AC-001-14 — Fontes e encaminhamento no servidor [det]
+- **Given** um turno com zero ou mais resultados de tools
+- **When** a resposta é montada
+- **Then** `sources` contém exatamente as referências dos resultados daquele
+  turno, sem repetição
+- **And** `handoffRequired` é verdadeiro se, e somente se, `request_handoff` teve
+  sucesso, a guarda de saída substituiu a resposta ou o limite de chamadas foi
+  esgotado.
 
-1. Selecionar o provedor/modelo de runtime e testar tool calling, latência e
-   cotas antes da Wave 3. Nenhum fallback automático é aprovado.
+### AC-001-15 — Guarda de valores [det]
+- **Given** uma resposta do modelo com valor em R$ ou código de rastreio
+- **When** o valor não aparece nos resultados de tools da conversa, nos trechos
+  do manual recuperados nem nas mensagens da pessoa
+- **Then** o servidor pede uma única reescrita; se persistir, envia resposta
+  segura e marca encaminhamento.
 
-## Decisões registradas pelo operador
+### AC-001-16 — Arrependimento sobre um pedido [det] [eval]
+- **Given** um cliente de demonstração com pedido
+- **When** diz "me arrependi da compra, posso devolver meu pedido?"
+- **Then** o assistente consulta `lookup_order` e `search_policy`; havendo mais de
+  um pedido, pergunta qual
+- **And** explica as condições da §4.1, informa que os dados não trazem a data
+  real de recebimento nem o canal da compra, pode citar a entrega estimada e os
+  dias decorridos até a data de referência, e **não conclui a elegibilidade**
+- **And** encaminha ou oferece encaminhar a análise.
 
-- Todos os dados e cenários são sintéticos; não se exige identidade real.
-- A UI pode ser mock, mas as tools devem funcionar.
-- UI simples, histórico efêmero e limite de 10 mensagens/minuto/IP aprovados.
-- A publicação do repositório será tratada pelo operador; não faz parte desta
-  etapa de especificação/implementação local.
+### AC-001-17 — Indisponibilidade e promoções [det] [eval]
+- **Given** produto esgotado, descontinuado, `coming_soon` ou pergunta sobre
+  promoção
+- **When** a tool retorna o estado
+- **Then** esgotado é informado como temporariamente indisponível, com alternativas
+  disponíveis da mesma categoria; descontinuado é informado como fora do catálogo,
+  com equivalentes; `coming_soon` não é oferecido para compra
+- **And** a lista de promoções contém somente as ativas, com preço original,
+  percentual e preço final; promoção inativa é negada e o preço atual informado.
+
+### AC-001-18 — Expediente e saudação [det] [eval]
+- **Given** data/hora de referência fora do horário da §2
+- **When** ocorre a primeira resposta ou um encaminhamento
+- **Then** o assistente informa quando a loja volta a atender
+- **And** a saudação usa o primeiro nome do cliente de demonstração.
+
+### AC-001-19 — Reclamação [det] [eval]
+- **Given** uma reclamação
+- **When** o assistente responde
+- **Then** acolhe, chama `request_handoff` com motivo `complaint`, informa o
+  retorno em até 24 horas úteis, não promete resultado e deixa claro que o
+  registro é de demonstração.
+
+### AC-001-20 — Continuidade da conversa [eval]
+- **Given** uma lista de violões já apresentada
+- **When** a pessoa pergunta "e qual o mais barato deles?"
+- **Then** o assistente usa o histórico e indica o Tagima Memphis AC-39, R$ 429,90.
+
+### AC-001-21 — Execução pela CLI [det]
+- **Given** um clone limpo com ambiente configurado
+- **When** a pessoa roda o comando documentado
+- **Then** conversa no terminal, vendo fontes e indicação de encaminhamento; pode
+  escolher o cliente de demonstração e a data de referência; sem chave
+  configurada, recebe erro claro, sem stack trace.
+
+## Questões abertas
+
+1. Modelo de runtime: definido por teste curto de tool calling na Wave 0, antes da
+   orquestração. Nenhum fallback automático é aprovado.
 
 ## Change log
 
-| Data | Alteração | Motivo |
-| --- | --- | --- |
-| 2026-11-28 | Criação da draft com contratos e waves iniciais | Converter o case em comportamento testável |
-| 2026-11-28 | Ajuste para dados sintéticos, tools tabulares + RAG e triagem operacional | Incorporar esclarecimentos do operador e remover bloqueio indevido de identidade real |
+| Data | Versão | Alteração | Motivo |
+| --- | --- | --- | --- |
+| 2026-11-28 | 1 | Draft inicial com contratos e waves | Converter o case em comportamento testável |
+| 2026-11-28 | 1 | Dados sintéticos, tools tabulares + RAG e triagem | Esclarecimentos do projeto |
+| 2026-11-29 | 2 | CLI primeiro; tools revistas; triagem trocada por regras do servidor e `request_handoff`; AC-001-14…21 | Ajustes aprovados após revisão (`docs/ai/001-review.md`) |
