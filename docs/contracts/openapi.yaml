@@ -1,0 +1,137 @@
+openapi: 3.1.0
+info:
+  title: Empório da Música Assistant API
+  version: 1.0.0-draft
+  description: >
+    Contrato proposto para o protótipo do case. O serviço consulta fixtures
+    estáticas e um índice RAG local pré-processado; não fornece integração
+    operacional em tempo real. O agente usa tools allowlisted (pseudo-MCP local).
+servers:
+  - url: /
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Verifica se o serviço e as fontes essenciais estão carregados
+      security: []
+      responses:
+        "200":
+          description: Serviço disponível; não atesta disponibilidade do LLM.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: Processo ou fonte essencial indisponível.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/chat:
+    post:
+      operationId: sendChatMessage
+      summary: Envia uma mensagem ao assistente
+      security: []
+      description: >
+        O cliente não pode declarar identidade. O modo demo usa somente dados
+        sintéticos e contexto de pedido fixo criado no servidor, sem autenticação
+        real. A classificação interna roteia a solicitação, mas não pontua o cliente.
+        Limite aprovado pelo operador: 10 mensagens por minuto por IP; a
+        implementação inicial pressupõe uma instância.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Resposta do assistente ou encaminhamento ao atendente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          description: Payload inválido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Limite de uso atingido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Provedor ou fonte essencial indisponível.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    ChatRequest:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        conversationId:
+          type: [string, "null"]
+          maxLength: 80
+          description: Identificador opaco; histórico temporário, não durável.
+    ChatResponse:
+      type: object
+      additionalProperties: false
+      required: [conversationId, reply, sources, handoffRequired]
+      properties:
+        conversationId:
+          type: string
+          minLength: 1
+          maxLength: 80
+        reply:
+          type: string
+          minLength: 1
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceReference"
+        handoffRequired:
+          type: boolean
+    SourceReference:
+      type: object
+      additionalProperties: false
+      required: [kind, reference]
+      properties:
+        kind:
+          type: string
+          enum: [product, order, policy, store]
+        reference:
+          type: string
+          maxLength: 200
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [invalid_request, rate_limited, provider_unavailable, data_unavailable]
+        message:
+          type: string
+          maxLength: 300
+        traceId:
+          type: [string, "null"]
+          maxLength: 100
