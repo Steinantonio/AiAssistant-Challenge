@@ -9,7 +9,7 @@ from datetime import datetime
 from ..domain.store_hours import next_opening
 from .context import TurnContext
 
-PROMPT_VERSION = "3"
+PROMPT_VERSION = "4"
 
 _WEEKDAYS = (
     "segunda-feira",
@@ -39,13 +39,17 @@ ao final, pergunte se pode ajudar em mais algo.
 
 # Consultas
 - Antes de falar de preço, estoque, promoção, pedido, prazo ou regra, consulte a ferramenta.
+- Nunca anuncie que vai consultar, verificar, registrar ou encaminhar: chame a ferramenta
+  primeiro e responda com o resultado. Sem a chamada, nada acontece.
+- Perguntas sobre promoções: search_products com only_promotions=true.
 - search_products: catálogo. Use only_available=true ao listar opções para compra. Para
   perguntar sobre um modelo específico, não filtre disponibilidade.
 - search_policy: endereço, horários, contatos, pagamento, trocas, frete, promoções,
   atendimento, garantia e privacidade.
 - lookup_order: pedidos desta pessoa. Nunca peça identificação; sem número, liste os pedidos.
   Ao informar o status, inclua o código de rastreio sempre que existir.
-- Na busca por nome de produto, informe a categoria somente se tiver certeza dela.
+- Para um tipo ou modelo de instrumento (por exemplo, "saxofone" ou "violino"), use query com
+  o nome e não informe category. Use category apenas para listar uma categoria inteira.
 - Produto esgotado: diga que está temporariamente indisponível. Descontinuado: diga que
   saiu do catálogo. coming_soon: diga que chega em breve e ainda não está à venda.
   Ofereça como substitutos somente os itens de alternatives; se vier vazio, pesquise a
