@@ -31,7 +31,7 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 
 ## Estado
 
-- Documentação v3 pronta; SPEC-001 em `draft`.
+- SPEC-001 v3 `approved` em 29/11/2026.
 - Teste de tool calling feito (T-001-20): padrão `gemini-3.5-flash-lite`;
   alternativa `openai/gpt-oss-120b` no Groq.
 - Nenhum código de aplicação, teste de aplicação ou avaliação executado.
@@ -40,7 +40,7 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 
 ## Próximos passos
 
-1. **Aguardar o OK para implementar** (T-001-04).
+1. Detalhar o plano de implementação e aprovar.
 2. Wave 1: estrutura, dependências com documento explicativo, dados tratados.
 3. Waves 2 a 4 conforme `specs/001-customer-assistant/tasks.md`.
 4. Wave 5 somente se sobrar tempo.

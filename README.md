@@ -1,7 +1,7 @@
 # Empório da Música — assistente de atendimento
 
-> **Estado em 29/11/2026:** especificação revisada (SPEC-001 v3), aguardando o OK
-> para implementar. O agente ainda não foi implementado; os comandos de execução serão
+> **Estado em 29/11/2026:** especificação revisada (SPEC-001 v3) aprovada; implementação
+> em andamento. O agente ainda não foi implementado; os comandos de execução serão
 > incluídos junto do código.
 
 ## Objetivo
@@ -17,7 +17,7 @@ com segurança.
 - [x] Spec, contratos, arquitetura e plano revisados (v3).
 - [x] Tratamento de dados definido.
 - [x] [Repositório público](https://github.com/Steinantonio/AiAssistant-Challenge) criado.
-- [ ] Aprovação da SPEC-001.
+- [x] Aprovação da SPEC-001.
 - [x] Modelo proposto após [teste de tool calling](docs/ai/002-model-spike.md).
 - [ ] Implementação e testes.
 - [ ] Avaliação com modelo real e 3 a 5 conversas de exemplo.

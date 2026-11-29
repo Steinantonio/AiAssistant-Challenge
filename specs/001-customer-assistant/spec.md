@@ -1,7 +1,7 @@
 # SPEC-001 — Assistente de atendimento ao cliente
 
 - **Versão:** 3
-- **Status:** draft — aguardando o OK para implementar
+- **Status:** approved — OK explícito em 29/11/2026
 - **Origem:** case Artefact, páginas 1–3 (PDF não versionado) e arquivos em `data/`
 - **Requisitos:** R-01…R-05, R-07…R-11
 - **Contratos:** `docs/contracts/agent-tools.md`,
@@ -272,3 +272,4 @@ manual (`docs/ai/002-model-spike.md`). Nenhum fallback automático é aprovado.
 | 2026-11-28 | 1 | Dados sintéticos, tools tabulares + RAG e triagem | Esclarecimentos do projeto |
 | 2026-11-29 | 2 | CLI primeiro; tools revistas; triagem trocada por regras do servidor e `request_handoff`; AC-001-14…21 | Ajustes aprovados após revisão (`docs/ai/001-review.md`) |
 | 2026-11-29 | 3 | Tratamento de dados, prazo de arrependimento calculado, AC-001-22, persona Mozart | Decisões na revisão da v2 |
+| 2026-11-29 | 3 | Status `approved` | OK para implementar |

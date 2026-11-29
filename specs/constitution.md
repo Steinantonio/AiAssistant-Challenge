@@ -1,6 +1,6 @@
 # Constitution — AiAssistant-Challenge
 
-**Versão:** 3. **Status:** proposta para aprovação junto da SPEC-001.
+**Versão:** 3. **Status:** aprovada com a SPEC-001 em 29/11/2026.
 
 ## Artigo 1 — Requisitos antes do código
 

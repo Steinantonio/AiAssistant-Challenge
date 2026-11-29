@@ -1,6 +1,6 @@
 # Arquitetura proposta
 
-**Versão:** 2. **Estado:** proposta para a SPEC-001; aguardando aprovação.
+**Versão:** 2. **Estado:** aprovada com a SPEC-001 em 29/11/2026.
 
 ## Princípios
 

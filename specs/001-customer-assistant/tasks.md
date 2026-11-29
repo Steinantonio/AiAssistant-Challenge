@@ -1,6 +1,6 @@
 # Tasks — SPEC-001
 
-Status: **nenhuma implementação autorizada** até a SPEC-001 v3 estar `approved`.
+Status: SPEC-001 v3 **approved** em 29/11/2026; implementação autorizada por wave.
 
 IDs T-001-01 a T-001-04 vêm da versão 1. As demais tasks da versão 1 (T-001-05 a
 T-001-15) estavam apenas planejadas e foram substituídas por T-001-20 em diante.
@@ -12,7 +12,7 @@ T-001-15) estavam apenas planejadas e foram substituídas por T-001-20 em diante
 | T-001-03 | 0 | Validar OpenAPI e schemas de tools (v1) | T-001-01, 02 | `docs/ai/000` | concluída |
 | T-001-16 | 0 | Revisar a v1 e aplicar os ajustes aprovados | T-001-03 | `docs/ai/001-review.md` | concluída |
 | T-001-17 | 0 | Definir tratamento de dados e revisar a spec (v3) | T-001-16 | `docs/data-treatment.md` | concluída |
-| T-001-04 | 0 | Aprovar a SPEC-001 v3 | T-001-17 | OK explícito; status `approved` | aguardando |
+| T-001-04 | 0 | Aprovar a SPEC-001 v3 | T-001-17 | OK explícito; status `approved` | concluída |
 | T-001-20 | 0 | Testar tool calling e escolher o modelo | chave de API | `docs/ai/002-model-spike.md` | concluída |
 | T-001-21 | 1 | Criar estrutura, `pyproject`, ruff, pytest, import-linter | T-001-04 | Comandos rodam no clone limpo | planejada |
 | T-001-35 | 1 | Escrever `docs/dependencies.md`, explicando cada dependência | T-001-21 | Documento curto em linguagem didática | planejada |
