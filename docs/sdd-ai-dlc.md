@@ -17,7 +17,7 @@ PDF / brief
   → teste (Red)
   → implementação mínima (Green)
   → refactor
-  → verificação + evidência
+  → verificação + avaliação com modelo real
   → review + aprendizado
 ```
 
@@ -26,10 +26,10 @@ PDF / brief
 | Intenção | `docs/00-brief.md` | Escopo e fontes reconhecidos |
 | Regras | `specs/constitution.md` | Limites de segurança e arquitetura definidos |
 | Spec | `specs/NNN-*/spec.md` | Critérios Given/When/Then, testes e questões abertas tratadas |
-| Contrato | `docs/contracts/openapi.yaml` e `agent-tools.md` | Schemas revisados antes dos handlers/tools |
+| Contrato | `docs/contracts/agent-tools.md` (e `openapi.yaml` no extra) | Schemas revisados antes dos handlers/tools |
 | Plano/tarefas | `specs/NNN-*/plan.md`, `tasks.md` | ordem, dependências e gates verificáveis |
 | Red/Green | testes e código | teste falha pelo motivo correto e passa após a menor implementação |
-| Evidência | `docs/ai/`, testes, smoke checks | comando e saída reais, sem alegações não verificadas |
+| Evidência | `docs/ai/`, testes, `docs/evaluation.md` | comando e saída reais, sem alegações não verificadas |
 | Aprendizado | change log/retrospectiva | correções e decisões rejeitadas registradas |
 
 ## Ciclo de mudança
@@ -59,4 +59,4 @@ free sem decisão explícita.
 
 `draft` não autoriza implementação. `approved` exige critérios testáveis,
 contratos sem ambiguidade material, escopo explícito e perguntas resolvidas ou
-aceitas pelo operador. `implemented` exige evidência de todos os critérios.
+explicitamente aceitas. `implemented` exige evidência de todos os critérios.

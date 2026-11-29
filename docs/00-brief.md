@@ -2,8 +2,11 @@
 
 ## Fonte
 
-`desafio_tecnico_ai_eng_artefact.pdf`, páginas 1–3, entregue pelo operador.
-Em caso de diferença, o PDF é a autoridade.
+`desafio_tecnico_ai_eng_artefact.pdf`, páginas 1–3. O PDF é material do processo
+seletivo e não é versionado. Em caso de diferença, ele é a autoridade.
+
+Prazo: fim do segundo dia útil após o recebimento, em 28/11/2026; portanto
+terça-feira, 01/12/2026, 23:59. Nada deve mudar no repositório depois disso.
 
 ## Problema e resultado esperado
 
@@ -39,13 +42,17 @@ justificativas estejam no README. Python é a única restrição técnica obriga
 
 - Respostas sobre produtos, preços, disponibilidade e promoções do snapshot.
 - Respostas sobre dados de loja e políticas recuperadas do manual.
-- Tools funcionais sobre tabelas/read models sintéticos, incluindo status de
-  pedido limitado a um contexto de demonstração criado no servidor. Não há
-  verificação de identidade real nem integração operacional.
-- Recusa educada de pedidos fora do escopo (a loja vende instrumentos, não os
-  acessórios listados no manual).
-- UI de chat leve (mock é suficiente), exemplos de interação e deploy
-  demonstrável no Render.
+- Tools funcionais sobre read models sintéticos, incluindo pedidos limitados a um
+  cliente de demonstração definido no servidor. Não há verificação de identidade
+  real nem integração operacional.
+- Registro de reclamação e encaminhamento em modo de demonstração.
+- Recusa educada de pedidos fora do escopo: acessórios, assuntos alheios e
+  tentativas de mudar as regras do assistente.
+- CLI, avaliação com modelo real e exemplos de interação.
+
+### Extra, se houver tempo
+
+- API HTTP, UI de chat leve e deploy no Render.
 
 ### Fora
 
@@ -60,7 +67,7 @@ justificativas estejam no README. Python é a única restrição técnica obriga
 
 - O case chama os arquivos `data/*.csv` de dados da operação, mas o conteúdo
   local é uma fotografia estática.
-- O operador confirmou que todos os dados e cenários usados no protótipo são
+- A loja é fictícia; todos os dados e cenários do protótipo são tratados como
   sintéticos.
 - O manual é marcado como documento interno e versão 2.1, junho de 2025.
 - A seção 7 descreve o tom como informal, profissional e acolhedor.
@@ -70,13 +77,13 @@ justificativas estejam no README. Python é a única restrição técnica obriga
 ## Premissas de planejamento
 
 1. O protótipo responde em português brasileiro.
-2. A UI simples, o histórico efêmero e o limite de 10 mensagens/minuto por IP
-   foram aprovados pelo operador.
-3. Um registro interno de tools allowlisted imita a experiência de tool calling
-   (“pseudo-MCP”); não implementa o protocolo MCP.
-4. Dados tabulares serão consultados deterministicamente; RAG local indexa
-   políticas e texto descritivo, não substitui consultas de preço/estoque/pedido.
-5. O Gemini é candidato para o runtime; o modelo exato, tool calling e cotas
-   precisam de verificação antes da implementação/deploy.
-6. “Tempo real” no exemplo do case será tratado como consulta ao snapshot local,
-   não como conexão a sistemas externos.
+2. Histórico é efêmero. No extra com API, vale o limite de 10 mensagens por
+   minuto por IP.
+3. Um dispatcher interno de tools allowlisted ("pseudo-MCP") executa o function
+   calling; não implementa o protocolo MCP.
+4. Dados tabulares são consultados deterministicamente; a busca lexical cobre o
+   manual e não substitui consultas de preço, estoque ou pedido.
+5. O Gemini é candidato; modelo, tool calling e cotas precisam de verificação
+   antes da orquestração.
+6. "Tempo real" no exemplo do case é consulta ao snapshot local, não conexão a
+   sistemas externos.

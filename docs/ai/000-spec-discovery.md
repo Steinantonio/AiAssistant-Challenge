@@ -26,8 +26,8 @@ de aceite e waves, sem implementar código da aplicação.
 
 ## Validação e correções
 
-- O modelo de dados Medallion foi confirmado pelo operador como Bronze/Silver/Gold.
-- O operador confirmou que todos os dados/cenários usados no protótipo são
+- O modelo de dados Medallion foi confirmado no projeto como Bronze/Silver/Gold.
+- Ficou definido que todos os dados/cenários usados no protótipo são
   sintéticos; identidade real não é requisito, mas tools de pedido precisam
   funcionar no demo.
 - A UI simples, o histórico efêmero e o limite de 10 mensagens/minuto/IP foram
@@ -81,6 +81,6 @@ de aceite e waves, sem implementar código da aplicação.
   implementada ainda. Foram executadas apenas as validações de contrato acima.
 - O provedor/modelo do desafio ainda não foi escolhido; configuração presente
   em outro app não prova disponibilidade, quota nem tool calling neste app.
-- SPEC-001 permanece `draft` e aguarda revisão/aprovação explícita do operador.
+- SPEC-001 permanece `draft` e aguarda revisão/aprovação explícita.
   A escolha do modelo e a avaliação real de tool calling permanecem gates antes
   da Wave 3.

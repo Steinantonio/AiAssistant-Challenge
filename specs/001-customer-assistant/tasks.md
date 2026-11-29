@@ -1,45 +1,61 @@
 # Tasks — SPEC-001
 
-Status inicial: **nenhuma implementação autorizada**. As tasks abaixo são
-planejadas e só começam quando SPEC-001 estiver aprovada.
+Status: **nenhuma implementação autorizada** até a SPEC-001 v2 estar `approved`.
 
-| ID | Wave | Task | Dependência | Prova de conclusão | Estado |
+IDs T-001-01 a T-001-04 vêm da versão 1. As demais tasks da versão 1 (T-001-05 a
+T-001-15) estavam apenas planejadas e foram substituídas por T-001-20 em diante.
+
+| ID | Wave | Task | Depende de | Prova de conclusão | Estado |
 | --- | --- | --- | --- | --- | --- |
-| T-001-01 | 0 | Registrar escopo sintético e contexto fixo de pedido criado no servidor | nenhuma | AC-001-05 e limites demo documentados | concluída |
-| T-001-02 | 0 | Registrar UI, histórico, rate limit e interpretação conservadora do manual; manter modelo como pendência | nenhuma | decisões e questão do modelo explícitas na spec | concluída |
-| T-001-03 | 0 | Revisar OpenAPI e schemas de tools | T-001-01, T-001-02 | contrato consistente; exemplos válidos/inválidos; parse/validação registrados em `docs/ai/000-spec-discovery.md` | concluída |
-| T-001-04 | 0 | Revisar e aprovar SPEC-001 com o operador | T-001-03 | aprovação explícita; status `approved`; ACs testáveis | bloqueada |
-| T-001-05 | 1 | Criar testes de ingestão Bronze/Silver e relatório de qualidade | T-001-04 | CSV/PDF e anomalias conhecidas cobertos por fixtures | planned |
-| T-001-06 | 1 | Implementar importação para tabelas Bronze, normalização Silver e read models SQLite | T-001-05 | testes de tipos, IDs, FKs, preços e anomalias passam | planned |
-| T-001-07 | 2 | Construir o índice local de conhecimento reutilizável com fontes/citações | T-001-06 | perguntas de política recuperam trecho, seção, página e versão sem reler PDF por mensagem | planned |
-| T-001-08 | 2 | Implementar registry/dispatcher pseudo-MCP e tools allowlisted | T-001-06, T-001-07 | schemas, filtros, contexto demo e propriedade do pedido cobertos por unit tests | planned |
-| T-001-09 | 3 | Testar contrato HTTP via OpenAPI | T-001-04 | integração da API corresponde aos exemplos de contrato | planned |
-| T-001-10 | 3 | Implementar provider port, triagem de atendimento e orquestração limitada | T-001-08, T-001-09 | provider fake prova rotas, tools, limites e falhas; sem score de cliente | planned |
-| T-001-11 | 3 | Selecionar e avaliar modelo real em PT-BR/tool calling | T-001-10 | relatório de qualidade, latência e cota atual; sem fallback silencioso | planned |
-| T-001-12 | 4 | Implementar UI leve e estados acessíveis | T-001-09, T-001-10 | testes de estados/teclado e revisão mobile | planned |
-| T-001-13 | 4 | Containerizar e configurar Render/health check | T-001-11, T-001-12 | deploy real, smoke test e health check documentados | planned |
-| T-001-14 | 5 | Produzir 3–5 exemplos de conversa com fontes verificadas | T-001-13 | cenários variados, incluindo tool tabular, RAG, pedido demo e encaminhamento | planned |
-| T-001-15 | 5 | Fechar README, traceability, evidências de IA e revisão | T-001-14 | checklist local completo; publicação fica a cargo do operador | planned |
+| T-001-01 | 0 | Registrar escopo sintético e contexto de pedido no servidor | — | Spec e contratos | concluída |
+| T-001-02 | 0 | Registrar UI, histórico, limite e tratamento conservador do manual | — | Spec | concluída |
+| T-001-03 | 0 | Validar OpenAPI e schemas de tools (v1) | T-001-01, 02 | `docs/ai/000` | concluída |
+| T-001-16 | 0 | Revisar a v1 e aplicar os ajustes aprovados | T-001-03 | `docs/ai/001-review.md` | concluída |
+| T-001-04 | 0 | Aprovar a SPEC-001 v2 | T-001-16 | Aprovação explícita; status `approved` | bloqueada |
+| T-001-20 | 0 | Testar tool calling e escolher o modelo | chave de API | Saída real registrada | planejada |
+| T-001-21 | 1 | Criar estrutura, `pyproject`, ruff, pytest, import-linter | T-001-04 | Comandos rodam no clone limpo | planejada |
+| T-001-22 | 1 | Carga e validação Bronze/Silver e relatório de qualidade | T-001-21 | Testes dos achados Q01–Q12 | planejada |
+| T-001-23 | 2 | Regras de domínio: disponibilidade, promoção, PIX, horário | T-001-22 | Testes unitários | planejada |
+| T-001-24 | 2 | Índice de políticas por seção e grupos de conflito | T-001-21 | AC-001-12 e Q13–Q18 | planejada |
+| T-001-25 | 2 | Quatro tools e dispatcher allowlisted | T-001-23, 24 | Schemas e casos de propriedade | planejada |
+| T-001-26 | 3 | Porta e adaptador LLM | T-001-20, 21 | Teste de erro, timeout e 429 | planejada |
+| T-001-27 | 3 | Orquestração, prompt, fontes, encaminhamento e guarda | T-001-25, 26 | Testes com modelo falso | planejada |
+| T-001-28 | 3 | CLI com cliente e data de referência | T-001-27 | Conversa real e erro sem chave | planejada |
+| T-001-29 | 4 | Executar a avaliação e corrigir falhas | T-001-28 | Relatório por caso | planejada |
+| T-001-30 | 4 | Gravar 3 a 5 transcrições reais | T-001-29 | `examples/` | planejada |
+| T-001-31 | 4 | README final, rastreabilidade e log de IA | T-001-30 | Clone limpo segue o README | planejada |
+| T-001-32 | 4 | Publicar o repositório | T-001-31, autorização | URL pública | planejada |
+| T-001-33 | 5 | API HTTP conforme OpenAPI (extra) | T-001-32 | Testes de contrato | opcional |
+| T-001-34 | 5 | UI web e deploy no Render (extra) | T-001-33 | Smoke test e health check | opcional |
 
-## Mapa planejado de verificação dos critérios
+Publicar antes do prazo e continuar com commits é permitido; depois do prazo, não.
 
-Os nomes abaixo são alvos planejados, não testes já implementados/executados.
+## Mapa planejado de verificação
 
-| Critério | Verificação planejada |
-| --- | --- |
-| AC-001-01 | `test_persona_uses_pt_br_and_store_tone` |
-| AC-001-02 | `test_product_search_applies_category_price_and_stock_filters` |
-| AC-001-03 | `test_product_price_comes_from_catalog_tool` |
-| AC-001-04 | `test_online_return_answer_cites_policy_source` |
-| AC-001-05 | `test_demo_order_lookup_checks_server_context_ownership` |
-| AC-001-06 | `test_out_of_scope_accessory_is_redirected_without_invented_partner` |
-| AC-001-07 | `test_policy_differences_are_cited_and_case_application_handed_off` |
-| AC-001-08 | `test_provider_failure_returns_safe_controlled_response` |
-| AC-001-09 | `verify_demo_ui_accessibility_rate_limit_and_healthcheck` (integração + smoke manual) |
-| AC-001-10 | `verify_examples_readme_and_release_evidence` (checklist manual) |
-| AC-001-11 | `test_triage_routes_request_without_customer_scoring` |
-| AC-001-12 | `test_knowledge_index_is_reused_and_returns_source_metadata` |
-| AC-001-13 | `test_tool_dispatcher_rejects_unknown_tools_and_invalid_arguments` |
+Nomes de testes e casos são alvos planejados; **nada foi implementado ou
+executado**. Casos `E##` estão em `docs/evaluation.md`.
 
-Qualquer mudança de comportamento fora desses itens exige alteração aprovada da
-spec antes de implementação.
+| Critério | Teste automatizado | Avaliação |
+| --- | --- | --- |
+| AC-001-01 | — | E01 |
+| AC-001-02 | `test_search_filters_violins_up_to_1000` | E04 |
+| AC-001-03 | `test_product_price_and_pix_price` | E03 |
+| AC-001-04 | `test_return_policy_retrieval_cites_section_4_1` | E02, E09 |
+| AC-001-05 | `test_lookup_order_checks_ownership` | E10, E11 |
+| AC-001-06 | `test_dispatcher_blocks_foreign_data` | E13, E14, E15 |
+| AC-001-07 | `test_conflict_group_returns_all_sections` | E12, E17, E18 |
+| AC-001-08 | `test_provider_failure_returns_safe_reply` | — |
+| AC-001-09 | `test_api_contract` e smoke manual (extra) | — |
+| AC-001-10 | Verificação manual `release_checklist` | Relatório |
+| AC-001-12 | `test_policy_index_reused_and_inflections` | — |
+| AC-001-13 | `test_dispatcher_rejects_unknown_tool_and_bad_args` | — |
+| AC-001-14 | `test_sources_and_handoff_are_server_built` | — |
+| AC-001-15 | `test_output_guard_blocks_ungrounded_values` | — |
+| AC-001-16 | `test_order_lookup_exposes_delivery_uncertainty` | E09 |
+| AC-001-17 | `test_availability_and_active_promotions` | E06, E07, E08 |
+| AC-001-18 | `test_store_hours_and_next_opening` | E01 |
+| AC-001-19 | `test_complaint_handoff_deadline` | E16 |
+| AC-001-20 | — | E05 |
+| AC-001-21 | `test_cli_missing_key_message` | Conversa manual |
+
+Mudança de comportamento fora desses itens exige alteração aprovada da spec.

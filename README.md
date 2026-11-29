@@ -1,88 +1,82 @@
-# Empório da Música — Assistente de atendimento
+# Empório da Música — assistente de atendimento
 
-> **Estado:** especificação e plano de implementação. O agente, a API, a UI e o
-> deploy ainda não foram implementados; os comandos de execução serão
-> preenchidos após a aprovação da spec.
+> **Estado em 29/11/2026:** especificação revisada (SPEC-001 v2), aguardando
+> aprovação. O agente ainda não foi implementado; os comandos de execução serão
+> incluídos junto do código.
 
 ## Objetivo
 
-Prototipar um assistente em Python que ajude a equipe da Empório da Música a
-responder dúvidas sobre instrumentos, pedidos e políticas da loja. O agente deve
-consultar fontes apropriadas, responder em português brasileiro, não inventar
-preços ou prazos e encaminhar situações que não consegue resolver com segurança.
+Protótipo em Python de um assistente de mensagens de texto para a loja fictícia
+Empório da Música: responde sobre instrumentos, pedidos e políticas, consulta a
+fonte certa, não inventa preços ou prazos e encaminha o que não consegue resolver
+com segurança.
 
-## Estado dos artefatos
+## Estado
 
-- [x] Case e arquivos de entrada inventariados.
-- [x] Spec, contratos, arquitetura e waves propostos.
-- [ ] Aprovação explícita da SPEC-001 e dos contratos.
+- [x] Case e arquivos de entrada analisados.
+- [x] Spec, contratos, arquitetura e plano revisados (v2).
+- [ ] Aprovação da SPEC-001.
+- [ ] Modelo escolhido após teste de tool calling.
 - [ ] Implementação e testes.
-- [ ] Publicação do repositório GitHub (a cargo do operador, fora desta etapa).
-- [ ] Deploy no Render e evidência de funcionamento.
+- [ ] Avaliação com modelo real e 3 a 5 conversas de exemplo.
+- [ ] Extra: API, UI e deploy no Render.
 
 ## Decisões propostas
 
-| Tema | Proposta |
-| --- | --- |
-| Linguagem e servidor | Python + FastAPI, em um único serviço |
-| Arquitetura | Clean Architecture pragmática, com portas/adaptadores e dependências verificáveis |
-| Dados | Bronze/Silver/Gold; SQLite local/read models para tabelas sintéticas |
-| Retrieval | Índice RAG local reutilizável para manual/texto; consultas tabulares para fatos operacionais |
-| Tools | Registry/dispatcher interno allowlisted (“pseudo-MCP”); sem servidor MCP ou SQL gerado pelo modelo |
-| Triagem | Risco operacional para escolher resposta, tool ou handoff; nunca score de cliente |
-| UI | Página leve de chat, responsiva e servida pelo mesmo processo |
-| Provedor candidato | Gemini; o modelo do desafio e o suporte real a tools ainda precisam ser escolhidos/testados |
-| Persistência | Não durável; histórico efêmero aprovado (TTL planejado de 30 min) |
-| Pedido demo | Contexto sintético fixo criado no servidor; demonstração limitada, sem identidade real |
-| Hospedagem | Render, com health check e segredo de API configurado fora do Git |
+| Tema | Decisão | Por quê |
+| --- | --- | --- |
+| Interface | CLI primeiro; API e UI como extra | O case avalia o agente; a CLI entrega isso cedo |
+| Abordagem | Um modelo com function calling e loop limitado | Quatro tools não pedem framework nem classificador prévio |
+| Tools | `search_products`, `search_policy`, `lookup_order`, `request_handoff` | Separa dados, política, pedido e encaminhamento |
+| Dados | Bronze/Silver/Gold em memória | 65 produtos e 20 pedidos não pedem banco |
+| Recuperação | Manual por seção, BM25 com tratamento de português | Citação por seção e detecção de conflito |
+| Confiabilidade | Fontes, encaminhamento e guarda de valores no servidor | O que não pode falhar não depende do prompt |
+| Provedor | API compatível com a da OpenAI, configurada por ambiente | Avaliador usa a própria chave; Gemini é o candidato |
+| Arquitetura | Clean Architecture pequena | Regras testáveis sem rede nem modelo |
+| Processo | SDD + AI-DLC | Comportamento, contrato e evidência antes de concluir |
 
-As propostas detalhadas e seus limites estão em `docs/architecture.md`,
-`docs/data-medallion.md` e `docs/contracts/`.
+Detalhes em [arquitetura](docs/architecture.md), [dados](docs/data-medallion.md),
+[prompt](docs/prompt-strategy.md), [avaliação](docs/evaluation.md) e
+[contratos](docs/contracts/agent-tools.md).
 
-## Dados e honestidade do protótipo
+## Premissas
 
-O operador confirmou que todos os dados e cenários usados no protótipo são
-sintéticos. Os arquivos fornecidos são fixtures estáticas: uma consulta ao
-dataset é uma consulta ao snapshot, não uma integração em tempo real com
-estoque, pedidos ou transportadoras. A UI e as respostas precisam deixar isso
-claro. O contexto de cliente demo é injetado no servidor e não representa
-autenticação real.
+1. Os dados são fictícios e formam um snapshot, não um sistema ao vivo.
+2. O cliente de demonstração substitui a identificação real e é escolhido por quem
+   inicia a aplicação, nunca pela conversa.
+3. Cálculos por data usam a data de referência (fuso `America/Campo_Grande`),
+   configurável para demonstrações.
+4. Feriados não são considerados no horário de funcionamento.
+5. Produto `coming_soon` é tratado como "em breve, ainda não à venda".
+6. O assistente se chama "Clave"; o manual não define nome.
+7. O prazo de entrega é interpretado como 01/12/2026, 23:59, horário de Brasília.
 
-O manual (versão 2.1, junho de 2025) tem diferenças que exigem resposta
-conservadora: §3 e §3.1 apresentam mínimos de parcela distintos; §4.2 descreve
-procedimento de troca por defeito em 30 dias, enquanto §8.1 declara garantia
-legal de 90 dias. A documentação distingue os assuntos e não faz interpretação
-jurídica. Números de telefone/WhatsApp aparecem com rótulos diferentes em §1.2
-e §7 e devem ser apresentados com suas fontes, sem escolher um como “correto”.
+## Limitações conhecidas dos dados
 
-## Como a abordagem complementa o case
+- Não há data real de entrega nem canal de compra: o assistente não conclui se uma
+  devolução é elegível.
+- O manual tem redações conflitantes (parcelamento, defeito e garantia,
+  telefones e e-mail); o assistente apresenta as duas e encaminha.
+- O catálogo é menor que o descrito no manual e não tem sopro nem cordas
+  orquestrais.
 
-O enunciado pede que o agente saiba quando consultar dados e quando consultar
-políticas; a proposta explicita isso com tools allowlisted e triagem de rota.
-Medallion organiza ingestão/qualidade das tabelas, e o índice RAG pré-processado
-evita reextrair as fontes a cada mensagem. Consultas exatas continuam usando
-tabelas/read models; o retrieval é para texto e políticas. “Pseudo-MCP” é um
-registry interno, não uma exigência do enunciado nem um servidor MCP real.
+A lista completa está em [achados de qualidade](docs/data-medallion.md). Limites
+da implementação e próximos passos serão registrados ao final.
 
-## Contratos e desenvolvimento
+## Documentação
 
-- API HTTP: `docs/contracts/openapi.yaml` (fonte de verdade proposta).
-- Ferramentas do agente: `docs/contracts/agent-tools.md` e
-  `docs/contracts/agent-tools.schema.json`.
-- Requisitos e rastreabilidade: `docs/00-brief.md` e
-  `docs/requirements-traceability.md`.
-- SDD + AI-DLC: `docs/sdd-ai-dlc.md` e `specs/README.md`.
-- Spec, plano, tarefas e questões abertas: `specs/001-customer-assistant/`.
-- Registro desta etapa de apoio por IA: `docs/ai/000-spec-discovery.md`.
+- Brief: [docs/00-brief.md](docs/00-brief.md)
+- Spec, plano e tasks: [specs/001-customer-assistant](specs/001-customer-assistant/spec.md)
+- Rastreabilidade: [docs/requirements-traceability.md](docs/requirements-traceability.md)
+- Processo: [docs/sdd-ai-dlc.md](docs/sdd-ai-dlc.md)
 
-Nenhuma implementação deve começar enquanto a spec estiver em `draft`. A
-configuração de exemplo em `.env.example` não torna o app executável: o adaptador
-LLM ainda precisa ser implementado e o modelo selecionado precisa ser testado.
+## Uso de assistentes de código
 
-## Uso de assistentes de IA
+| Etapa | Ferramenta | Como foi usada |
+| --- | --- | --- |
+| Descoberta e spec v1 | GPT-6 Luna e exploração somente leitura com @espiona | Ler o case e os dados e propor documentos ([registro](docs/ai/000-spec-discovery.md)) |
+| Revisão e spec v2 | Claude Code (Claude Sonnet 5.5) | Confrontar docs com o case, o manual e os CSVs; apontar falhas; aplicar os ajustes aprovados ([registro](docs/ai/001-review.md)) |
 
-O trabalho de descoberta e documentação foi apoiado por GPT-6 Luna e por
-exploração read-only do @espiona. As fontes foram verificadas contra o PDF, os
-CSVs e os documentos locais de referência. Nenhum código de aplicação foi
-gerado; ver `docs/ai/000-spec-discovery.md`. O uso de IA durante a implementação
-deve ser registrado com prompt/resumo, validação, correções e decisões rejeitadas.
+As decisões de escopo e a aprovação dos ajustes são humanas. Cada registro informa
+o que foi verificado, corrigido ou rejeitado. Nenhum código de aplicação foi
+gerado até aqui.
