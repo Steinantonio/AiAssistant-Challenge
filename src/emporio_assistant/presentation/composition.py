@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..application.answer_message import AnswerMessage
+from ..application.catalog_schema import with_catalog_categories
 from ..application.context import DemoCustomerContext, ToolHandler
 from ..application.dispatcher import ToolDispatcher
 from ..application.llm import LLMClient
@@ -67,7 +68,6 @@ def build_assistant(
         max_retries=settings.max_retries,
     )
     context = DemoCustomerContext(customer.customer_id, customer.first_name)
-    dispatcher = ToolDispatcher(
-        handlers, load_tool_schemas(root / "docs" / "contracts" / "agent-tools.schema.json")
-    )
+    schemas = load_tool_schemas(root / "docs" / "contracts" / "agent-tools.schema.json")
+    dispatcher = ToolDispatcher(handlers, with_catalog_categories(schemas, dataset.catalog.categories()))
     return Assistant(AnswerMessage(llm, dispatcher, clock, context), context, clock)

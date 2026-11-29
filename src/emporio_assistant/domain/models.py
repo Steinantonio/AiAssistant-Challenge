@@ -37,6 +37,7 @@ class PurchaseChannel(StrEnum):
 class Category:
     category_id: int
     name: str
+    description: str | None = None
 
 
 @dataclass(frozen=True)

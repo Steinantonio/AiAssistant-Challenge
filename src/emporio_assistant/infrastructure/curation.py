@@ -33,7 +33,7 @@ Tables = dict[str, list[Row]]
 BRONZE_FILE = "desafio_tecnico_ai_eng - {}.csv"
 # Só estas colunas são lidas: telefone, e-mail, cidade e notas nunca entram no sistema.
 COLUMNS = {
-    "categories": ("category_id", "name"),
+    "categories": ("category_id", "name", "description"),
     "products": (
         "product_id",
         "price_brl",
@@ -59,7 +59,10 @@ COLUMNS = {
     "order_items": ("order_id", "quantity", "product_id"),
     "promotions": ("promotion_id", "product_id", "discount_percent", "description", "is_active"),
 }
+# Arquivos obrigatórios; só com o cabeçalho, não acrescentam nada.
 ADDITIONS = {
+    "categories": "categories_added.csv",
+    "promotions": "promotions_added.csv",
     "products": "products_added.csv",
     "orders": "orders_added.csv",
     "order_items": "order_items_added.csv",
@@ -258,11 +261,7 @@ def build_silver(bronze: Tables, curated_dir: Path) -> Records:
 
 def build_records(tables: Tables, delivery_rows: list[Row] | None = None) -> Records:
     """Converte e valida as linhas. ``delivery_rows=None`` representa o Bronze."""
-    categories = _by_id(
-        tables["categories"],
-        "category_id",
-        lambda row: Category(row.integer("category_id"), row.text("name")),
-    )
+    categories = _categories(tables["categories"])
     products = _by_id(tables["products"], "product_id", lambda row: _product(row, categories))
     customers = _by_id(
         tables["customers"],
@@ -365,6 +364,20 @@ def _by_id[Record](rows: list[Row], column: str, parse: Callable[[Row], Record])
             raise row.error(column, "ID duplicado")
         records[record_id] = parse(row)
     return records
+
+
+def _categories(rows: list[Row]) -> dict[int, Category]:
+    """Nomes repetidos são recusados: é pelo nome que o modelo escolhe a categoria."""
+    names: set[str] = set()
+
+    def parse(row: Row) -> Category:
+        name = row.text("name")
+        if normalize(name) in names:
+            raise row.error("name", "nome de categoria repetido")
+        names.add(normalize(name))
+        return Category(row.integer("category_id"), name, row.optional_text("description"))
+
+    return _by_id(rows, "category_id", parse)
 
 
 def _reference(row: Row, column: str, targets: dict) -> int:

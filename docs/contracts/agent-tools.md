@@ -22,8 +22,10 @@ A validação completa sempre acontece no servidor.
 
 - Informar ao menos `query`, `category`, `max_price_brl` ou
   `only_promotions=true`.
-- `category` usa o nome do arquivo de categorias, para o modelo não precisar
-  conhecer IDs.
+- `category` usa o nome da categoria, para o modelo não precisar conhecer IDs. O
+  contrato não lista nomes: no startup o servidor preenche o `enum` e a descrição
+  do parâmetro com as categorias carregadas e valida contra esse mesmo schema
+  (SPEC-002).
 - `query` busca em nome e marca, sem diferenciar acento, caixa ou plural.
 - `only_available` é `false` por padrão, para que uma pergunta sobre produto
   específico encontre também o esgotado ou descontinuado. Ao listar opções para

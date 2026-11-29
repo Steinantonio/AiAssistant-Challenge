@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0.0",
+  "schema_version": "3.1.0",
   "description": "Provider-neutral allowlist for the internal tool dispatcher. Each input_schema and output_schema uses JSON Schema 2020-12 and is validated on the server.",
   "tools": [
     {
@@ -13,17 +13,7 @@
           "query": { "type": "string", "minLength": 1, "maxLength": 300 },
           "category": {
             "type": "string",
-            "enum": [
-              "Guitarras",
-              "Baixos",
-              "Baterias e Percussão",
-              "Teclados e Pianos",
-              "Violões",
-              "Instrumentos de Sopro (Madeiras)",
-              "Instrumentos de Sopro (Metais)",
-              "Cordas Orquestrais",
-              "Ukuleles"
-            ]
+            "description": "Categoria do catálogo. O servidor preenche os valores aceitos a partir dos dados."
           },
           "max_price_brl": { "type": "number", "minimum": 0 },
           "only_available": { "type": "boolean", "default": false },

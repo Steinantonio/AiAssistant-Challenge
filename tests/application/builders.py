@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 
 from emporio_assistant.application.answer_message import AnswerMessage
+from emporio_assistant.application.catalog_schema import with_catalog_categories
 from emporio_assistant.application.context import DemoCustomerContext, TurnContext
 from emporio_assistant.application.dispatcher import ToolDispatcher
 from emporio_assistant.application.llm import LLMResponse, ToolCall
@@ -28,7 +29,7 @@ from emporio_assistant.infrastructure.contract_loader import load_tool_schemas
 from tests.conftest import ROOT
 from tests.fakes import FakeClock, FakeLLM, moment
 
-SCHEMAS = load_tool_schemas(ROOT / "docs" / "contracts" / "agent-tools.schema.json")
+CONTRACT = load_tool_schemas(ROOT / "docs" / "contracts" / "agent-tools.schema.json")
 CUSTOMER = DemoCustomerContext(2, "Ana")
 
 
@@ -38,7 +39,10 @@ def _product(product_id, name, price, stock=5, status=ProductStatus.ACTIVE, warn
 
 class Catalog:
     def categories(self):
-        return [Category(5, "Violões"), Category(8, "Cordas Orquestrais")]
+        return [
+            Category(5, "Violões", "Violões clássicos e folk"),
+            Category(8, "Cordas Orquestrais", "Violinos e contrabaixos acústicos"),
+        ]
 
     def products(self):
         items = [
@@ -90,6 +94,9 @@ class Broken:
 
     def search(self, query, max_results):
         raise self.error
+
+
+SCHEMAS = with_catalog_categories(CONTRACT, Catalog().categories())
 
 
 def dispatcher(policies=None, **options):
