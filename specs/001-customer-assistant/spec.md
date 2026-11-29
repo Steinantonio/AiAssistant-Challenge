@@ -155,6 +155,8 @@ determinístico; **[eval]**, por caso do conjunto de avaliação com modelo real
 - **And** `handoffRequired` é verdadeiro.
 
 ### AC-001-09 — API, UI e deploy (extra, Wave 5) [det]
+
+Substituído pela SPEC-003 em 29/11/2026; o texto abaixo é histórico.
 - **Given** os entregáveis obrigatórios concluídos
 - **When** a API e a UI são publicadas
 - **Then** a página é responsiva e acessível, informa que os dados são de
