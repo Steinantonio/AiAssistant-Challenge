@@ -16,6 +16,7 @@ com segurança.
 - [x] Case e arquivos de entrada analisados.
 - [x] Spec, contratos, arquitetura e plano revisados (v3).
 - [x] Tratamento de dados definido.
+- [x] [Repositório público](https://github.com/Steinantonio/AiAssistant-Challenge) criado.
 - [ ] Aprovação da SPEC-001.
 - [x] Modelo proposto após [teste de tool calling](docs/ai/002-model-spike.md).
 - [ ] Implementação e testes.

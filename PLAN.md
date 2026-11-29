@@ -36,6 +36,7 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
   alternativa `openai/gpt-oss-120b` no Groq.
 - Nenhum código de aplicação, teste de aplicação ou avaliação executado.
 - `.env` local criado e ignorado pelo Git.
+- Repositório público em https://github.com/Steinantonio/AiAssistant-Challenge; enviar cada commit.
 
 ## Próximos passos
 
