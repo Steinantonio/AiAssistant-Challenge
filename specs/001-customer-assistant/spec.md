@@ -1,14 +1,14 @@
 # SPEC-001 — Assistente de atendimento ao cliente
 
-- **Versão:** 2
-- **Status:** draft — aguardando aprovação
+- **Versão:** 3
+- **Status:** draft — aguardando o OK para implementar
 - **Origem:** case Artefact, páginas 1–3 (PDF não versionado) e arquivos em `data/`
 - **Requisitos:** R-01…R-05, R-07…R-11
 - **Contratos:** `docs/contracts/agent-tools.md`,
   `docs/contracts/agent-tools.schema.json`; `docs/contracts/openapi.yaml`
   (somente para a Wave 5, extra)
 - **Complementos:** `docs/prompt-strategy.md`, `docs/evaluation.md`,
-  `docs/data-medallion.md`
+  `docs/data-medallion.md`, `docs/data-treatment.md`
 
 ## Problema
 
@@ -25,7 +25,7 @@ fornecido, consultar a fonte certa e encaminhar o que não tem evidência.
 
 ## Dentro do escopo
 
-- Conversa em português brasileiro pela **CLI**, com a persona "Clave",
+- Conversa em português brasileiro pela **CLI**, com a persona "Mozart",
   assistente virtual da loja.
 - LLM com function calling sobre quatro tools allowlisted: `search_products`,
   `search_policy`, `lookup_order` e `request_handoff`.
@@ -52,14 +52,17 @@ de clientes; SLA ou garantia de disponibilidade do provedor.
 Registradas também no README, como o enunciado pede.
 
 1. Os dados são fictícios e formam um snapshot estático, não um sistema ao vivo.
+   Dados quebrados são corrigidos e itens sintéticos são acrescentados em camada
+   própria, sem editar os originais (`docs/data-treatment.md`). Canal da compra e
+   data de recebimento fazem parte desse complemento.
 2. O cliente de demonstração substitui a identificação real; é escolhido por quem
    inicia a aplicação, nunca pela mensagem.
-3. A data/hora de referência é a do sistema no fuso `America/Campo_Grande`, com
-   substituição explícita para demonstrações reproduzíveis.
+3. Datas usam o fuso `America/Campo_Grande`. A configuração de exemplo fixa a
+   referência em 25/03/2026, data do snapshot; sem ela, vale o relógio do sistema.
 4. Não há calendário de feriados: a regra "feriados fechado" não é calculada.
 5. Produto `coming_soon` é apresentado como "em breve, ainda não à venda"; o
    manual não define esse estado.
-6. O nome "Clave" é uma escolha do protótipo; o manual não nomeia o assistente.
+6. O assistente se chama "Mozart"; o manual não define um nome.
 
 ## Regras de negócio
 
@@ -77,8 +80,10 @@ Registradas também no README, como o enunciado pede.
    úteis (§7.3).
 7. Fora do expediente (§2), o assistente informa quando a loja volta (§7.1).
 8. `sources` e `handoffRequired` são produzidos pelo servidor (AC-001-14).
-9. Falha do LLM ou de fonte essencial produz mensagem segura, não resposta
-   fabricada.
+9. Falha do LLM, de tool ou de fonte essencial produz mensagem segura, não
+   resposta fabricada.
+10. O prazo de arrependimento (§4.1) é calculado pelo servidor; o assistente
+    informa o prazo, mas não aprova a devolução.
 
 ## Critérios de aceite
 
@@ -139,7 +144,8 @@ determinístico; **[eval]**, por caso do conjunto de avaliação com modelo real
 - **When** a recuperação encontra um trecho de um grupo conflitante
 - **Then** a tool devolve todas as seções do grupo e a nota do conflito
 - **And** a resposta apresenta as duas redações com as referências, sem eleger
-  uma; decisão sobre caso concreto chama `request_handoff`.
+  uma; decisão sobre caso concreto chama `request_handoff`
+- **And** o e-mail informado é o corrigido, `contato@emporiodamusica.com.br`.
 
 ### AC-001-08 — Provedor indisponível [det]
 - **Given** timeout, cota esgotada ou erro do provedor
@@ -187,8 +193,8 @@ AC-001-14. O ID não é reutilizado.
 - **Then** `sources` contém exatamente as referências dos resultados daquele
   turno, sem repetição
 - **And** `handoffRequired` é verdadeiro se, e somente se, `request_handoff` teve
-  sucesso, a guarda de saída substituiu a resposta ou o limite de chamadas foi
-  esgotado.
+  sucesso, a guarda de saída substituiu a resposta, o limite de chamadas foi
+  esgotado ou uma tool devolveu `data_unavailable` ou `internal_error`.
 
 ### AC-001-15 — Guarda de valores [det]
 - **Given** uma resposta do modelo com valor em R$ ou código de rastreio
@@ -198,14 +204,16 @@ AC-001-14. O ID não é reutilizado.
   segura e marca encaminhamento.
 
 ### AC-001-16 — Arrependimento sobre um pedido [det] [eval]
-- **Given** um cliente de demonstração com pedido
+- **Given** um cliente de demonstração com pedidos
 - **When** diz "me arrependi da compra, posso devolver meu pedido?"
 - **Then** o assistente consulta `lookup_order` e `search_policy`; havendo mais de
-  um pedido, pergunta qual
-- **And** explica as condições da §4.1, informa que os dados não trazem a data
-  real de recebimento nem o canal da compra, pode citar a entrega estimada e os
-  dias decorridos até a data de referência, e **não conclui a elegibilidade**
-- **And** encaminha ou oferece encaminhar a análise.
+  um pedido possível, pergunta qual
+- **And** responde conforme `withdrawal`: dentro do prazo, informa a data limite e
+  as condições da §4.1; vencido, informa quando venceu; compra na loja, explica
+  que a §4.1 vale para compras online e cita a troca por preferência (§4.3); não
+  entregue, explica que o prazo conta do recebimento; cancelado, informa o status
+- **And** não aprova a devolução, pois embalagem e uso não são verificáveis; no
+  caso dentro do prazo, encaminha ou oferece encaminhar.
 
 ### AC-001-17 — Indisponibilidade e promoções [det] [eval]
 - **Given** produto esgotado, descontinuado, `coming_soon` ou pergunta sobre
@@ -242,6 +250,14 @@ AC-001-14. O ID não é reutilizado.
   escolher o cliente de demonstração e a data de referência; sem chave
   configurada, recebe erro claro, sem stack trace.
 
+### AC-001-22 — Erro retornado por tool [det] [eval]
+- **Given** uma tool que devolve erro estruturado
+- **When** o assistente responde
+- **Then** diz que não conseguiu consultar, não informa preço, estoque, status ou
+  prazo que não recebeu, não expõe detalhe interno e oferece encaminhamento
+- **And** em `data_unavailable` ou `internal_error`, o servidor marca
+  `handoffRequired`.
+
 ## Questões abertas
 
 Nenhuma bloqueante. O modelo proposto, após o teste de tool calling da Wave 0, é
@@ -255,3 +271,4 @@ manual (`docs/ai/002-model-spike.md`). Nenhum fallback automático é aprovado.
 | 2026-11-28 | 1 | Draft inicial com contratos e waves | Converter o case em comportamento testável |
 | 2026-11-28 | 1 | Dados sintéticos, tools tabulares + RAG e triagem | Esclarecimentos do projeto |
 | 2026-11-29 | 2 | CLI primeiro; tools revistas; triagem trocada por regras do servidor e `request_handoff`; AC-001-14…21 | Ajustes aprovados após revisão (`docs/ai/001-review.md`) |
+| 2026-11-29 | 3 | Tratamento de dados, prazo de arrependimento calculado, AC-001-22, persona Mozart | Decisões na revisão da v2 |

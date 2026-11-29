@@ -68,7 +68,7 @@ justificativas estejam no README. Python é a única restrição técnica obriga
 - O case chama os arquivos `data/*.csv` de dados da operação, mas o conteúdo
   local é uma fotografia estática.
 - A loja é fictícia; todos os dados e cenários do protótipo são tratados como
-  sintéticos.
+  sintéticos. O case permite tratar os dados (ver `data-treatment.md`).
 - O manual é marcado como documento interno e versão 2.1, junho de 2025.
 - A seção 7 descreve o tom como informal, profissional e acolhedor.
 - Consultas que não possam ser respondidas com evidência devem ser qualificadas

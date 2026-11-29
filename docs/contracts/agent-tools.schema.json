@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0.0-draft",
+  "schema_version": "3.0.0-draft",
   "description": "Provider-neutral allowlist for the internal tool dispatcher. Each input_schema and output_schema uses JSON Schema 2020-12 and is validated on the server.",
   "tools": [
     {
@@ -202,11 +202,11 @@
               "required": [
                 "order_id",
                 "status",
+                "purchase_channel",
                 "order_date",
-                "days_since_order",
                 "estimated_delivery",
-                "days_since_estimated_delivery",
-                "delivery_date_confirmed",
+                "delivered_at",
+                "withdrawal",
                 "tracking_code",
                 "payment_method",
                 "total_brl",
@@ -220,11 +220,29 @@
                   "type": "string",
                   "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"]
                 },
+                "purchase_channel": { "type": "string", "enum": ["online", "store"] },
                 "order_date": { "type": "string", "format": "date" },
-                "days_since_order": { "type": "integer" },
                 "estimated_delivery": { "type": ["string", "null"], "format": "date" },
-                "days_since_estimated_delivery": { "type": ["integer", "null"] },
-                "delivery_date_confirmed": { "const": false },
+                "delivered_at": { "type": ["string", "null"], "format": "date" },
+                "withdrawal": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["status", "deadline", "days_since_delivery"],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "within_window",
+                        "expired",
+                        "not_delivered",
+                        "not_online",
+                        "not_applicable"
+                      ]
+                    },
+                    "deadline": { "type": ["string", "null"], "format": "date" },
+                    "days_since_delivery": { "type": ["integer", "null"], "minimum": 0 }
+                  }
+                },
                 "tracking_code": { "type": ["string", "null"], "maxLength": 30 },
                 "payment_method": {
                   "type": "string",
@@ -306,5 +324,31 @@
         }
       }
     }
-  ]
+  ],
+  "error_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["error"],
+    "properties": {
+      "error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_arguments",
+              "unknown_tool",
+              "limit_exceeded",
+              "data_unavailable",
+              "internal_error"
+            ]
+          },
+          "message": { "type": "string", "minLength": 1, "maxLength": 200 }
+        }
+      }
+    }
+  }
 }

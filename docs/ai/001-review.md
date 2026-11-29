@@ -55,6 +55,19 @@ Feitas ao detalhar os ajustes; todas reversíveis:
 - Cliente de demonstração padrão 2, escolhido na inicialização.
 - Prazo interpretado no horário de Brasília.
 
+## Revisão humana das escolhas (v3)
+
+- Nome da persona trocado para "Mozart".
+- Corrigir dados quebrados, acrescentar sopro e cordas orquestrais e testar a
+  reação do modelo a erros.
+- `coming_soon` como "em breve": aceito.
+- Implementação aguarda OK explícito.
+
+Para atender a isso, o assistente propôs (a revisar antes do OK): correções em
+camada separada dos originais; manter as ambiguidades de regra do manual; canal e
+data de recebimento sintéticos; prazo de arrependimento calculado no servidor;
+AC-001-22. Detalhes em `docs/data-treatment.md`.
+
 ## Não aplicado
 
 - Expor o motivo de cancelamento a partir da coluna `notes`: ficou fora porque não

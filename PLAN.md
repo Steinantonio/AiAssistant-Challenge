@@ -17,29 +17,34 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 - CLI primeiro; API, UI e Render são extras.
 - Um modelo com function calling; quatro tools; sem classificador prévio.
 - Dados em memória (Bronze/Silver/Gold lógicos); manual por seção com BM25.
+- Correções e dados sintéticos em `data/curated/`, sem editar os originais
+  (`docs/data-treatment.md`).
+- Persona "Mozart".
+- Dependências podem ser baixadas do PyPI num `.venv`; cada uma será explicada em
+  documento curto, para estudo de Python.
+- Commits publicados com o e-mail pessoal.
+- Implementação orquestrada com subagentes (fluxo `orquestrar`, tamanho G):
+  planejar, aprovar o plano, implementar por task, verificar e revisar.
 - Fontes, encaminhamento e guarda de valores no servidor.
 - Provedor por API compatível com a da OpenAI; sem fallback automático.
 - Ajustes da revisão aprovados em 29/11/2026 (`docs/ai/001-review.md`).
 
 ## Estado
 
-- Documentação v2 pronta; SPEC-001 em `draft`, aguardando aprovação.
-- Teste de tool calling feito (T-001-20): padrão proposto
-  `gemini-3.5-flash-lite`; alternativa `openai/gpt-oss-120b` no Groq.
+- Documentação v3 pronta; SPEC-001 em `draft`.
+- Teste de tool calling feito (T-001-20): padrão `gemini-3.5-flash-lite`;
+  alternativa `openai/gpt-oss-120b` no Groq.
 - Nenhum código de aplicação, teste de aplicação ou avaliação executado.
-- Autorizados: criar o repositório público e usar chaves de LLM já existentes na
-  máquina; `.env` local criado e ignorado pelo Git.
+- `.env` local criado e ignorado pelo Git.
 
 ## Próximos passos
 
-1. Definir o e-mail dos commits e publicar o repositório (T-001-32).
-2. Aprovar a SPEC-001 v2 (T-001-04).
-3. Waves 1 a 4 conforme `specs/001-customer-assistant/tasks.md`.
+1. **Aguardar o OK para implementar** (T-001-04).
+2. Wave 1: estrutura, dependências com documento explicativo, dados tratados.
+3. Waves 2 a 4 conforme `specs/001-customer-assistant/tasks.md`.
 4. Wave 5 somente se sobrar tempo.
 
 ## Pendências e riscos
 
-- Instalar dependências do PyPI na Wave 1.
-- Cota gratuita pode limitar a avaliação.
-- Escolhas reversíveis a revisar: sem SQLite, persona "Clave", limite de 5
-  chamadas, `coming_soon` como "em breve", cliente demo padrão 2.
+- Implementação inteira em cerca de dois dias.
+- Cota gratuita pode limitar a avaliação (24 casos).

@@ -59,7 +59,8 @@ Tools: `search_products`, `search_policy`, `lookup_order`, `request_handoff`
 
 ## Dados e recuperação
 
-- Dados tabulares: leitura única no startup, validação e read models tipados em
+- Dados tabulares: leitura única no startup, aplicação das correções de
+  `data/curated/` sem editar os originais, validação e read models tipados em
   memória, atrás de portas. SQLite foi descartado nesta versão: são 65 produtos e
   20 pedidos, e a porta permite trocar depois.
 - Manual: extraído do PDF uma vez e dividido pelas seções numeradas. Busca

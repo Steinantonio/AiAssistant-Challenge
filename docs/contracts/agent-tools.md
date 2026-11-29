@@ -1,6 +1,6 @@
 # Contrato das ferramentas do agente
 
-**Versão:** 2 (draft)
+**Versão:** 3 (draft)
 
 As tools são operações tipadas, determinísticas e allowlisted. O provedor não
 recebe acesso a SQL, Python, filesystem, shell ou rede arbitrária.
@@ -36,9 +36,9 @@ A validação completa sempre acontece no servidor.
   servidor com decimal, arredondamento `ROUND_HALF_UP` em centavos.
 - `pix_price_brl` é o preço com 5% de desconto, somente para item disponível e sem
   promoção (§3 e §6.2); caso contrário, `null`.
-- `description` é `null` quando há `name_description_mismatch`.
-- `notes` avisa, por exemplo, que o manual cita uma categoria sem nenhum item no
-  catálogo.
+- `description` é `null` quando há `name_description_mismatch` (proteção para
+  dado novo inconsistente; os casos conhecidos são corrigidos no tratamento).
+- `notes` traz avisos sobre o resultado, como categoria sem nenhum item.
 
 ## `search_policy`
 
@@ -63,7 +63,6 @@ Grupos de conflito conhecidos:
 | `installments` | 3, 3.1 | Parcela mínima geral de R$ 100 contra mínimos por faixa |
 | `defect_warranty` | 4.2, 8.1 | Troca em 30 dias da compra e garantia legal de 90 dias do recebimento |
 | `phone` | capa, 1.2, 7 | Dois números, com rótulos diferentes |
-| `email` | capa, 1.2 | Grafia sem acento na capa e com acento na §1.2 |
 
 ## `lookup_order`
 
@@ -81,11 +80,23 @@ Grupos de conflito conhecidos:
   modelo ou do texto.
 - Pedido alheio ou inexistente: `orders: []` e `not_found: true`, indistinguíveis.
 - Nunca retorna e-mail, telefone, endereço, cidade ou notas internas.
-- `days_since_order` e `days_since_estimated_delivery` usam a data de referência.
-- `delivery_date_confirmed` é sempre `false`: os dados não têm data real de
-  recebimento nem canal da compra.
-- `data_warnings`: total diferente da soma dos itens, ou item que não está à
-  venda.
+- `purchase_channel` e `delivered_at` vêm do tratamento de dados
+  (`docs/data-treatment.md`).
+- `withdrawal` é calculado no servidor com a data de referência, avaliando nesta
+  ordem:
+
+| `withdrawal.status` | Condição |
+| --- | --- |
+| `not_applicable` | Pedido cancelado |
+| `not_online` | Compra na loja (a §4.1 vale para compras online) |
+| `not_delivered` | Sem recebimento até a data de referência |
+| `within_window` | Até 7 dias corridos após o recebimento, inclusive |
+| `expired` | Depois disso |
+
+- `within_window` indica prazo, não aprova a devolução: embalagem e uso não são
+  verificáveis.
+- `data_warnings`: total inconsistente com os itens e a forma de pagamento, ou
+  item que não está à venda.
 
 ## `request_handoff`
 
@@ -102,6 +113,25 @@ Grupos de conflito conhecidos:
 - `next_opening` é calculado com os horários da §2, sem calendário de feriados.
 - `summary` não deve conter dado pessoal.
 
+## Erros
+
+Quando uma chamada falha, o dispatcher devolve ao modelo o formato de
+`error_schema`, sem stack trace nem detalhe interno:
+
+```text
+{"error": {"code": "data_unavailable", "message": "Catálogo indisponível."}}
+```
+
+| Código | Quando | Marca encaminhamento |
+| --- | --- | --- |
+| `invalid_arguments` | Argumento fora do schema | não |
+| `unknown_tool` | Tool fora da allowlist | não |
+| `limit_exceeded` | Passou do limite de chamadas | sim |
+| `data_unavailable` | Fonte não carregada ou inválida | sim |
+| `internal_error` | Falha inesperada no handler | sim |
+
+A avaliação injeta essas falhas para conferir a resposta do modelo.
+
 ## Execução e montagem da resposta
 
 - Validar argumentos no servidor, mesmo que o SDK já valide.
@@ -109,7 +139,8 @@ Grupos de conflito conhecidos:
   argumento inválido devolve erro estruturado ao modelo e conta no limite.
 - `sources` é a união, sem repetição, dos `source_ref` retornados no turno.
 - `handoffRequired` é verdadeiro quando `request_handoff` teve sucesso, a guarda
-  de saída substituiu a resposta ou o limite foi esgotado.
+  de saída substituiu a resposta, o limite foi esgotado ou uma tool devolveu
+  `data_unavailable` ou `internal_error`.
 - Guarda de saída: valores em R$ e códigos de rastreio da resposta precisam
   existir em resultado de tool da conversa, em trecho do manual recuperado ou em
   mensagem da pessoa. Uma reescrita é permitida; depois, resposta segura.

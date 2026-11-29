@@ -1,6 +1,6 @@
 # PLAN-001 — Implementação do assistente
 
-- **Versão:** 2
+- **Versão:** 3
 - **Status:** proposta; depende de SPEC-001 aprovada
 - **Arquitetura:** `docs/architecture.md`
 - **Contratos:** `docs/contracts/`
@@ -28,9 +28,9 @@ anterior concluído e commitado.
 
 | Wave | Escopo | Aceite | Alvo |
 | --- | --- | --- | --- |
-| 0 | Aprovar spec e contratos; teste curto de tool calling e escolha do modelo | Spec `approved`; modelo registrado com saída real | 29/11 |
-| 1 | Estrutura do projeto; carga e validação dos dados | Testes de ingestão passam; relatório de qualidade cobre os achados | 29/11 |
-| 2 | Tools determinísticas e índice de políticas | Tools testadas sem rede; saídas válidas pelo schema | 29–30/11 |
+| 0 | Teste de tool calling (feito); aprovar spec e contratos | Spec `approved`; modelo registrado com saída real | 29/11 |
+| 1 | Estrutura, dependências documentadas, `data/curated/`, carga e validação | Testes de ingestão passam; relatório de qualidade cobre os achados | 30/11 |
+| 2 | Tools determinísticas e índice de políticas | Tools testadas sem rede; saídas válidas pelo schema | 30/11 |
 | 3 | Orquestração, prompt, guardas e CLI | Testes com modelo falso passam; conversa real pela CLI | 30/11 |
 | 4 | Avaliação, exemplos, README e publicação | Relatório com modelo real; 3–5 transcrições; clone limpo executa | 30/11 – 01/12 |
 | 5 (extra) | API, UI e deploy no Render | AC-001-09 com URL e smoke test | 01/12, se sobrar tempo |

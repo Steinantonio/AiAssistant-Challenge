@@ -1,6 +1,6 @@
 # Constitution — AiAssistant-Challenge
 
-**Versão:** 2. **Status:** proposta para aprovação junto da SPEC-001.
+**Versão:** 3. **Status:** proposta para aprovação junto da SPEC-001.
 
 ## Artigo 1 — Requisitos antes do código
 
@@ -23,6 +23,8 @@ exceção.
   regra explícita e testada.
 - Dado ausente, contraditório ou histórico é qualificado ou encaminhado; não é
   completado por conhecimento do modelo.
+- Correções e acréscimos de dados são explícitos, versionados e justificados; os
+  arquivos originais não são editados.
 - O protótipo não pode alegar conexão em tempo real.
 
 ## Artigo 4 — Acesso a pedidos é controle de segurança
