@@ -12,7 +12,7 @@ T-001-15) estavam apenas planejadas e foram substituídas por T-001-20 em diante
 | T-001-03 | 0 | Validar OpenAPI e schemas de tools (v1) | T-001-01, 02 | `docs/ai/000` | concluída |
 | T-001-16 | 0 | Revisar a v1 e aplicar os ajustes aprovados | T-001-03 | `docs/ai/001-review.md` | concluída |
 | T-001-04 | 0 | Aprovar a SPEC-001 v2 | T-001-16 | Aprovação explícita; status `approved` | bloqueada |
-| T-001-20 | 0 | Testar tool calling e escolher o modelo | chave de API | Saída real registrada | planejada |
+| T-001-20 | 0 | Testar tool calling e escolher o modelo | chave de API | `docs/ai/002-model-spike.md` | concluída |
 | T-001-21 | 1 | Criar estrutura, `pyproject`, ruff, pytest, import-linter | T-001-04 | Comandos rodam no clone limpo | planejada |
 | T-001-22 | 1 | Carga e validação Bronze/Silver e relatório de qualidade | T-001-21 | Testes dos achados Q01–Q12 | planejada |
 | T-001-23 | 2 | Regras de domínio: disponibilidade, promoção, PIX, horário | T-001-22 | Testes unitários | planejada |

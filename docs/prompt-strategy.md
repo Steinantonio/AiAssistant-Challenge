@@ -31,6 +31,17 @@ junto do código e ajustado pela avaliação (`evaluation.md`).
 7. **Contexto do turno** (gerado pelo servidor): data/hora de referência, loja
    aberta ou próximo horário e primeiro nome do cliente.
 
+## Regras vindas do teste de modelo
+
+Observadas em `ai/002-model-spike.md` e incluídas no prompt:
+
+- Em devolução ou troca de um pedido, consultar pedido e política e não concluir
+  elegibilidade.
+- Informar o prazo retornado por `request_handoff`, sem criar outro.
+- Dizer que o encaminhamento é demonstração e não prometer contato.
+- Não oferecer acessórios, nem ao recusar outro assunto.
+- Não generalizar além do resultado retornado ("o mais barato que temos").
+
 ## Decisões
 
 - O prompt orienta; **o que não pode falhar é garantido em código** (propriedade

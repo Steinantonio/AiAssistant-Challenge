@@ -9,8 +9,10 @@ este documento explica a semântica. "Pseudo-MCP" é só o apelido do
 registry/dispatcher interno: não implementa o protocolo MCP nem sobe servidor.
 
 O adaptador do provedor pode enviar ao modelo um subconjunto do JSON Schema, já
-que nem todo provedor aceita `anyOf`, `const` ou `pattern`. A validação completa
-sempre acontece no servidor.
+que nem todo provedor aceita `anyOf`, `const` ou `pattern`. Parâmetros opcionais
+são publicados como anuláveis, e o servidor trata `null` como ausente antes de
+validar (há provedor que rejeita o contrário, ver `docs/ai/002-model-spike.md`).
+A validação completa sempre acontece no servidor.
 
 ## `search_products`
 

@@ -45,4 +45,4 @@ brief → constitution → spec → contrato/plan → tasks
 
 | ID | Capacidade | Versão | Status |
 | --- | --- | --- | --- |
-| SPEC-001 | Assistente de atendimento ao cliente | 2 | Draft, aguardando aprovação; modelo é gate antes da orquestração |
+| SPEC-001 | Assistente de atendimento ao cliente | 2 | Draft, aguardando aprovação |

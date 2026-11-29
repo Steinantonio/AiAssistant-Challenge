@@ -244,8 +244,9 @@ AC-001-14. O ID não é reutilizado.
 
 ## Questões abertas
 
-1. Modelo de runtime: definido por teste curto de tool calling na Wave 0, antes da
-   orquestração. Nenhum fallback automático é aprovado.
+Nenhuma bloqueante. O modelo proposto, após o teste de tool calling da Wave 0, é
+`gemini-3.5-flash-lite`, com `openai/gpt-oss-120b` no Groq como alternativa
+manual (`docs/ai/002-model-spike.md`). Nenhum fallback automático é aprovado.
 
 ## Change log
 

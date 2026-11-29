@@ -73,8 +73,10 @@ Tools: `search_products`, `search_policy`, `lookup_order`, `request_handoff`
 - Porta `LLMClient` e um adaptador para API compatível com a da OpenAI,
   configurado por `LLM_BASE_URL`, `LLM_MODEL` e `LLM_API_KEY`. Assim o avaliador
   usa a própria chave, e trocar de provedor é decisão explícita de configuração.
-- Gemini é o candidato inicial. Modelo, suporte a tool calling pelo endpoint
-  compatível, cotas e condições de uso serão verificados na Wave 0.
+- Padrão proposto: `gemini-3.5-flash-lite`; alternativa manual:
+  `openai/gpt-oss-120b` no Groq. O tool calling pelos endpoints compatíveis foi
+  verificado em amostra (`docs/ai/002-model-spike.md`); cotas gratuitas não foram
+  medidas.
 - Timeout e erro transitório permitem uma nova tentativa; `429` não é repetido
   automaticamente; nunca há fallback para outro provedor.
 

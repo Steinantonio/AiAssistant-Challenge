@@ -16,7 +16,7 @@ com segurança.
 - [x] Case e arquivos de entrada analisados.
 - [x] Spec, contratos, arquitetura e plano revisados (v2).
 - [ ] Aprovação da SPEC-001.
-- [ ] Modelo escolhido após teste de tool calling.
+- [x] Modelo proposto após [teste de tool calling](docs/ai/002-model-spike.md).
 - [ ] Implementação e testes.
 - [ ] Avaliação com modelo real e 3 a 5 conversas de exemplo.
 - [ ] Extra: API, UI e deploy no Render.
@@ -31,7 +31,8 @@ com segurança.
 | Dados | Bronze/Silver/Gold em memória | 65 produtos e 20 pedidos não pedem banco |
 | Recuperação | Manual por seção, BM25 com tratamento de português | Citação por seção e detecção de conflito |
 | Confiabilidade | Fontes, encaminhamento e guarda de valores no servidor | O que não pode falhar não depende do prompt |
-| Provedor | API compatível com a da OpenAI, configurada por ambiente | Avaliador usa a própria chave; Gemini é o candidato |
+| Provedor | API compatível com a da OpenAI, configurada por ambiente | Avaliador usa a própria chave e pode trocar de provedor |
+| Modelo | `gemini-3.5-flash-lite`; alternativa manual `openai/gpt-oss-120b` (Groq) | Passaram nos 5 cenários do teste curto, com plano gratuito |
 | Arquitetura | Clean Architecture pequena | Regras testáveis sem rede nem modelo |
 | Processo | SDD + AI-DLC | Comportamento, contrato e evidência antes de concluir |
 
@@ -76,6 +77,7 @@ da implementação e próximos passos serão registrados ao final.
 | --- | --- | --- |
 | Descoberta e spec v1 | GPT-6 Luna e exploração somente leitura com @espiona | Ler o case e os dados e propor documentos ([registro](docs/ai/000-spec-discovery.md)) |
 | Revisão e spec v2 | Claude Code (Claude Sonnet 5.5) | Confrontar docs com o case, o manual e os CSVs; apontar falhas; aplicar os ajustes aprovados ([registro](docs/ai/001-review.md)) |
+| Escolha do modelo | Claude Code (Claude Sonnet 5.5) | Escrever e rodar um teste descartável de tool calling e ler as respostas ([registro](docs/ai/002-model-spike.md)) |
 
 As decisões de escopo e a aprovação dos ajustes são humanas. Cada registro informa
 o que foi verificado, corrigido ou rejeitado. Nenhum código de aplicação foi

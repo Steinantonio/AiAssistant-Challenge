@@ -24,20 +24,22 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 ## Estado
 
 - Documentação v2 pronta; SPEC-001 em `draft`, aguardando aprovação.
+- Teste de tool calling feito (T-001-20): padrão proposto
+  `gemini-3.5-flash-lite`; alternativa `openai/gpt-oss-120b` no Groq.
 - Nenhum código de aplicação, teste de aplicação ou avaliação executado.
 - Autorizados: criar o repositório público e usar chaves de LLM já existentes na
-  máquina, sem versioná-las.
+  máquina; `.env` local criado e ignorado pelo Git.
 
 ## Próximos passos
 
-1. Aprovar a SPEC-001 v2 (T-001-04).
-2. Testar tool calling e escolher o modelo (T-001-20).
+1. Definir o e-mail dos commits e publicar o repositório (T-001-32).
+2. Aprovar a SPEC-001 v2 (T-001-04).
 3. Waves 1 a 4 conforme `specs/001-customer-assistant/tasks.md`.
 4. Wave 5 somente se sobrar tempo.
 
 ## Pendências e riscos
 
-- Modelo ainda não escolhido.
+- Instalar dependências do PyPI na Wave 1.
 - Cota gratuita pode limitar a avaliação.
 - Escolhas reversíveis a revisar: sem SQLite, persona "Clave", limite de 5
   chamadas, `coming_soon` como "em breve", cliente demo padrão 2.
