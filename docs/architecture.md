@@ -42,8 +42,9 @@ Importações no sentido inverso são proibidas e verificadas por teste
 5. As tools consultam os read models em memória ou o índice de políticas e
    devolvem campos mínimos com `source_ref`.
 6. O modelo redige a resposta.
-7. Guarda de saída: valores em R$ e rastreios precisam ter origem; uma reescrita
-   é permitida, depois vem a resposta segura.
+7. Guardas de saída: valores em R$, rastreios e datas precisam ter origem (uma
+   reescrita, depois resposta segura); encaminhamento declarado precisa ter sido
+   registrado (uma nova rodada com tools, depois resposta segura).
 8. O servidor monta `reply`, `sources` e `handoffRequired` e a CLI os apresenta.
 
 ## Abordagem do agente

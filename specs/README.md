@@ -45,4 +45,4 @@ brief → constitution → spec → contrato/plan → tasks
 
 | ID | Capacidade | Versão | Status |
 | --- | --- | --- | --- |
-| SPEC-001 | Assistente de atendimento ao cliente | 3 | Approved; implementação em andamento |
+| SPEC-001 | Assistente de atendimento ao cliente | 3 | Approved; obrigatórios implementados, AC-001-09 (extra) pendente |

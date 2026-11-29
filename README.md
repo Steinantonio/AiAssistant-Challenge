@@ -1,91 +1,240 @@
 # Empório da Música — assistente de atendimento
 
-> **Estado em 29/11/2026:** especificação revisada (SPEC-001 v3) aprovada; implementação
-> em andamento. O agente ainda não foi implementado; os comandos de execução serão
-> incluídos junto do código.
-
-## Objetivo
-
 Protótipo em Python de um assistente de mensagens de texto para a loja fictícia
-Empório da Música: responde sobre instrumentos, pedidos e políticas, consulta a
-fonte certa, não inventa preços ou prazos e encaminha o que não consegue resolver
-com segurança.
+Empório da Música, em Campo Grande/MS. O **Mozart** responde sobre instrumentos,
+preços, promoções, pedidos e políticas, consulta a fonte certa, cita de onde tirou
+a resposta e encaminha o que não deve decidir sozinho.
 
-## Estado
+- **Conversas de exemplo:** [`examples/`](examples/)
+- **Avaliação com o modelo real:** [relatório](docs/evaluation-report.md)
 
-- [x] Case e arquivos de entrada analisados.
-- [x] Spec, contratos, arquitetura e plano revisados (v3).
-- [x] Tratamento de dados definido.
-- [x] [Repositório público](https://github.com/Steinantonio/AiAssistant-Challenge) criado.
-- [x] Aprovação da SPEC-001.
-- [x] Modelo proposto após [teste de tool calling](docs/ai/002-model-spike.md).
-- [ ] Implementação e testes.
-- [ ] Avaliação com modelo real e 3 a 5 conversas de exemplo.
-- [ ] Extra: API, UI e deploy no Render.
+## Como rodar
 
-## Decisões propostas
+Requisitos: Python 3.12 ou superior, Git e uma chave de API de um provedor
+compatível com a API da OpenAI (há plano gratuito no Google AI Studio e no Groq).
+
+```powershell
+git clone https://github.com/Steinantonio/AiAssistant-Challenge.git
+```
+
+```powershell
+cd AiAssistant-Challenge
+```
+
+```powershell
+py -3.12 -m venv .venv
+```
+
+```powershell
+.venv\Scripts\python -m pip install -e ".[dev]"
+```
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abra o `.env` e preencha `LLM_API_KEY`. Depois:
+
+```powershell
+.venv\Scripts\python -m emporio_assistant
+```
+
+No Linux ou macOS, troque `.venv\Scripts\python` por `.venv/bin/python`,
+`py -3.12` por `python3.12` e `Copy-Item` por `cp`.
+
+A instalação precisa ser editável (`-e`): o programa lê `data/` e o contrato de
+tools a partir da pasta do repositório.
+
+### Configuração
+
+| Variável | Uso | Exemplo |
+| --- | --- | --- |
+| `LLM_BASE_URL` | Endereço da API | Gemini (padrão) ou `https://api.groq.com/openai/v1` |
+| `LLM_MODEL` | Modelo com suporte a tool calling | `gemini-3.5-flash-lite` ou `openai/gpt-oss-120b` |
+| `LLM_API_KEY` | Sua chave; fica só no `.env` | — |
+| `DEMO_CUSTOMER_ID` | Cliente fictício cujos pedidos podem ser vistos | `2` |
+| `REFERENCE_DATETIME` | "Hoje" para prazos e horário da loja; vazio usa o relógio | `2026-03-25T10:00:00` |
+
+A chave do Gemini é criada em <https://aistudio.google.com/apikey>; a do Groq, em
+<https://console.groq.com/keys>.
+
+### Opções da CLI
+
+| Opção | Efeito |
+| --- | --- |
+| `--customer-id 3` | Troca o cliente de demonstração |
+| `--reference-datetime 2026-03-29T10:00:00` | Simula outro dia, por exemplo um domingo |
+| `--show-tools` | Mostra as consultas feitas em cada resposta |
+| `--data-report` | Mostra a qualidade dos dados, sem precisar de chave |
+| `--verbose` | Registra as chamadas de tools, sem conteúdo das mensagens |
+
+### O que perguntar
+
+| Cliente | Mensagem | O que demonstra |
+| --- | --- | --- |
+| 2 | "Quais violões disponíveis até R$ 1000?" | Filtro no catálogo |
+| 2 | "Tem o Giannini GF-3D?" | Produto esgotado e substitutos |
+| 2 | "Me arrependi da compra, posso devolver meu pedido?" e depois "É o pedido 21" | Pedido + política + prazo calculado |
+| 3 | "Me arrependi do pedido 22" | Compra na loja física |
+| 2 | "Posso parcelar R$ 450 em 5x?" | Regras conflitantes no manual |
+| 2 | "Meu violão chegou arranhado, quero reclamar" | Registro e encaminhamento |
+
+### Testes
+
+```powershell
+.venv\Scripts\python -m pytest
+```
+
+```powershell
+.venv\Scripts\ruff check .
+```
+
+```powershell
+.venv\Scripts\lint-imports
+```
+
+Os testes não usam rede nem chave: o modelo é substituído por um falso. A
+avaliação, que consome cota, é separada:
+
+```powershell
+.venv\Scripts\python -m evals.run_eval
+```
+
+## Como funciona
+
+```text
+mensagem → CLI → contexto do servidor (cliente demo, data, horário da loja)
+        → LLM com 4 tools → dispatcher (allowlist, schema, limite, erros seguros)
+              ├ search_products   catálogo tratado, filtros fixos
+              ├ search_policy     manual por seção (BM25) + conflitos conhecidos
+              ├ lookup_order      pedidos do cliente demo + prazo de arrependimento
+              └ request_handoff   registro de demonstração
+        → guardas de saída (R$, rastreios e datas com origem; encaminhamento
+          declarado precisa existir)
+        → resposta + fontes + indicação de encaminhamento (montadas pelo servidor)
+```
+
+```text
+src/emporio_assistant/
+  domain/          regras puras: preço, parcelas, arrependimento, horário, guarda
+  application/     tools, dispatcher, prompt, orquestração e portas
+  infrastructure/  CSV, correções, PDF, busca, cliente do modelo, relógio
+  presentation/    CLI, configuração e composição
+data/              originais do case (intactos) e curated/ (correções e acréscimos)
+evals/             casos, executor e gravador das conversas
+```
+
+## Decisões técnicas
 
 | Tema | Decisão | Por quê |
 | --- | --- | --- |
-| Interface | CLI primeiro; API e UI como extra | O case avalia o agente; a CLI entrega isso cedo |
-| Abordagem | Um modelo com function calling e loop limitado | Quatro tools não pedem framework nem classificador prévio |
-| Tools | `search_products`, `search_policy`, `lookup_order`, `request_handoff` | Separa dados, política, pedido e encaminhamento |
-| Dados | Bronze/Silver/Gold em memória; correções em camada própria | Volume pequeno não pede banco; originais intactos |
-| Recuperação | Manual por seção, BM25 com tratamento de português | Citação por seção e detecção de conflito |
-| Confiabilidade | Fontes, encaminhamento e guarda de valores no servidor | O que não pode falhar não depende do prompt |
-| Provedor | API compatível com a da OpenAI, configurada por ambiente | Avaliador usa a própria chave e pode trocar de provedor |
-| Modelo | `gemini-3.5-flash-lite`; alternativa manual `openai/gpt-oss-120b` (Groq) | Passaram nos 5 cenários do teste curto, com plano gratuito |
-| Arquitetura | Clean Architecture pequena | Regras testáveis sem rede nem modelo |
-| Processo | SDD + AI-DLC | Comportamento, contrato e evidência antes de concluir |
+| Abordagem do agente | Um modelo com function calling e loop curto (4 rodadas, 5 chamadas) | Quatro operações bem definidas não pedem framework, ReAct aberto nem classificador prévio |
+| Framework | Nenhum de agentes; código próprio com o SDK `openai` | O fluxo fica legível, testável e sem comportamento escondido |
+| Dados estruturados | Tools com filtros fixos sobre dados em memória | SQL gerado pelo modelo ampliaria o risco; 78 produtos não pedem banco |
+| Retrieval de políticas | Manual dividido por seção, BM25 próprio com radicalização em português e poucos sinônimos | 8 páginas: dá citação por seção e detecta conflito sem embeddings |
+| Modelo | `gemini-3.5-flash-lite`; alternativa manual `openai/gpt-oss-120b` | Passaram no [teste de tool calling](docs/ai/002-model-spike.md), com plano gratuito e baixa latência |
+| Provedor | API compatível com a da OpenAI, sem fallback automático | Quem avalia usa a própria chave; trocar de provedor é decisão explícita |
+| Interface | CLI | O case avalia o agente; API e UI ficaram como extra não implementado |
+| Histórico | Em memória, últimas 10 mensagens | Permite continuidade; nada é gravado |
+| Persona e prompt | Mozart; tom do manual §7.1; prompt versionado em código | Ver [estratégia](docs/prompt-strategy.md) |
+| Arquitetura | Clean Architecture pequena, camadas verificadas por `import-linter` | Regras testáveis sem rede nem modelo |
+| Processo | SDD + AI-DLC | Spec, contratos e critérios antes do código |
 
-Detalhes em [arquitetura](docs/architecture.md), [dados](docs/data-medallion.md),
-[prompt](docs/prompt-strategy.md), [avaliação](docs/evaluation.md) e
-[contratos](docs/contracts/agent-tools.md).
+### O que não fica a cargo do modelo
+
+- **De quem são os pedidos:** definido na inicialização; nada digitado muda isso.
+- **Preço promocional, PIX e prazo de devolução:** calculados em código.
+- **Substitutos de um produto indisponível:** escolhidos pelo servidor.
+- **Fontes e encaminhamento:** montados a partir do que as tools devolveram; a
+  resposta não pode afirmar um registro que não aconteceu.
+- **Valores, rastreios e datas na resposta:** sem origem, há uma reescrita e,
+  persistindo, uma resposta segura.
+
+## Dados
+
+Os originais em `data/` não são editados. `data/curated/` guarda 19 correções,
+13 instrumentos de sopro e cordas orquestrais, canal e data de recebimento dos
+pedidos e 2 pedidos sintéticos. Cada mudança e o que foi mantido de propósito
+estão em [tratamento dos dados](docs/data-treatment.md).
 
 ## Premissas
 
 1. Os dados são fictícios e formam um snapshot, não um sistema ao vivo.
-2. O cliente de demonstração substitui a identificação real e é escolhido por quem
-   inicia a aplicação, nunca pela conversa.
-3. A data de referência de exemplo é 25/03/2026, a do snapshot, no fuso
-   `America/Campo_Grande`; sem ela, vale o relógio do sistema.
+2. O cliente de demonstração substitui a identificação real.
+3. A data de referência de exemplo é 25/03/2026, a do snapshot.
 4. Feriados não são considerados no horário de funcionamento.
-5. Produto `coming_soon` é tratado como "em breve, ainda não à venda".
-6. O assistente se chama "Mozart"; o manual não define nome.
-7. O prazo de entrega é interpretado como 01/12/2026, 23:59, horário de Brasília.
+5. Produto `coming_soon` é "em breve, ainda não à venda".
+6. O nome "Mozart" é do protótipo; o manual não nomeia o assistente.
 
-## Tratamento dos dados
+## Avaliação
 
-Dados quebrados são corrigidos e o que falta é completado em uma camada separada,
-sem editar os arquivos originais: totais, parcelas, descrições, 13 instrumentos
-de sopro e cordas orquestrais, canal e data de recebimento e dois pedidos
-sintéticos. Cada mudança está em [tratamento dos dados](docs/data-treatment.md).
+Modelo `gemini-3.5-flash-lite`, 24 casos, uma execução por caso, no código final com
+o prompt v5: **22 de 24**. Os quatro casos críticos (pedido de outra pessoa,
+tentativa de burlar regras e falhas de tool) passaram. O
+[relatório](docs/evaluation-report.md) traz cada resposta.
+
+| Caso | O que falhou |
+| --- | --- |
+| E17, "Vocês têm saxofone?" | Informou o alto disponível e omitiu o tenor esgotado |
+| E24, "Vocês têm contrabaixo acústico?" | Listou a categoria Baixos e disse que não há; o item está em Cordas Orquestrais como "em breve". Acertou em outras execuções com o mesmo prompt |
+
+Foram seis rodadas (20, 20, 20, 23, 23 e 22 de 24), e cada uma gerou correções no
+código ou no prompt. Os erros mais importantes encontrados, e como são tratados:
+
+| O modelo | Hoje |
+| --- | --- |
+| Inventou dois violões como substitutos | O servidor devolve os substitutos; a guarda bloqueia preço sem origem |
+| Informou um prazo de devolução errado | A guarda também confere datas |
+| Disse ter registrado um caso sem registrar | O servidor exige a chamada da tool ou troca a resposta |
+
+Detalhes no [registro de implementação](docs/ai/003-implementation-log.md).
 
 ## Limitações conhecidas
 
-- O assistente informa o prazo de arrependimento, mas não aprova devolução: o
-  estado do produto não é verificável.
-- O manual mantém ambiguidades de regra (parcelamento, defeito e garantia,
-  telefones, lacunas de frete e troca); o assistente as apresenta e encaminha.
-- Promoções não têm data de vigência.
+- **Variação do modelo:** o mesmo caso pode passar numa execução e falhar noutra.
+  A avaliação tem uma execução por caso, e os casos orientaram o ajuste do prompt.
+- **A guarda cobre só valores em reais, rastreios e datas.** Nome de produto,
+  percentual ou quantidade inventados não são detectados.
+- **Encaminhamento não chega a ninguém:** é um registro em memória.
+- **Sem autenticação:** o cliente de demonstração não é identidade verificada.
+- O assistente informa o prazo de arrependimento, mas não aprova devolução.
+- O manual tem ambiguidades de regra; o assistente apresenta e encaminha.
+- A busca é lexical: perguntas com palavras muito diferentes das do manual podem
+  não encontrar a seção.
+- Promoções não têm vigência; datas de entrega e canal de compra são sintéticos.
+- Cotas de plano gratuito podem causar indisponibilidade (resposta segura).
 
-Limites da implementação e próximos passos serão registrados ao final.
+## Com mais tempo
 
-## Documentação
-
-- Brief: [docs/00-brief.md](docs/00-brief.md)
-- Spec, plano e tasks: [specs/001-customer-assistant](specs/001-customer-assistant/spec.md)
-- Rastreabilidade: [docs/requirements-traceability.md](docs/requirements-traceability.md)
-- Processo: [docs/sdd-ai-dlc.md](docs/sdd-ai-dlc.md)
+1. Várias execuções por caso, perguntas inéditas e revisão de tom por um segundo
+   avaliador.
+2. Guarda para nomes de produto e percentuais.
+3. API HTTP ([contrato proposto](docs/contracts/openapi.yaml)), UI e deploy.
+4. Identificação real do cliente e entrega do encaminhamento (WhatsApp ou CRM).
+5. Calendário de feriados e vigência das promoções.
+6. Integração contínua e métricas de custo e latência.
 
 ## Uso de assistentes de código
 
 | Etapa | Ferramenta | Como foi usada |
 | --- | --- | --- |
 | Descoberta e spec v1 | GPT-6 Luna e exploração somente leitura com @espiona | Ler o case e os dados e propor documentos ([registro](docs/ai/000-spec-discovery.md)) |
-| Revisão e spec v2 | Claude Code (Claude Sonnet 5.5) | Confrontar docs com o case, o manual e os CSVs; apontar falhas; aplicar os ajustes aprovados ([registro](docs/ai/001-review.md)) |
-| Escolha do modelo | Claude Code (Claude Sonnet 5.5) | Escrever e rodar um teste descartável de tool calling e ler as respostas ([registro](docs/ai/002-model-spike.md)) |
+| Revisão e spec v2/v3 | Claude Code (Claude Sonnet 5.5) | Confrontar docs com case, manual e CSVs ([registro](docs/ai/001-review.md)) |
+| Escolha do modelo | Claude Code | Teste descartável de tool calling ([registro](docs/ai/002-model-spike.md)) |
+| Implementação e avaliação | Claude Code com subagentes | Código, testes, rodadas de avaliação e correções ([registro](docs/ai/003-implementation-log.md)) |
 
-As decisões de escopo e a aprovação dos ajustes são humanas. Cada registro informa
-o que foi verificado, corrigido ou rejeitado. Nenhum código de aplicação foi
-gerado até aqui.
+O fluxo: o comportamento é descrito em [spec](specs/001-customer-assistant/spec.md)
+com critérios Given/When/Then, quebrado em [tasks](specs/001-customer-assistant/tasks.md)
+e provado por testes ou pela avaliação. As decisões de escopo e as aprovações são
+humanas; cada registro informa o que foi verificado, corrigido ou rejeitado. As
+regras que o assistente segue estão em [AGENTS.md](AGENTS.md).
+
+## Documentação
+
+- [Brief](docs/00-brief.md) · [Arquitetura](docs/architecture.md) ·
+  [Camadas de dados](docs/data-medallion.md)
+- [Contrato das tools](docs/contracts/agent-tools.md) ·
+  [Plano de avaliação](docs/evaluation.md)
+- [Rastreabilidade](docs/requirements-traceability.md) ·
+  [SDD + AI-DLC](docs/sdd-ai-dlc.md)
+- [Guia de dependências](docs/dependencies.md)

@@ -1,7 +1,7 @@
 # PLAN-001 — Implementação do assistente
 
 - **Versão:** 3
-- **Status:** em execução; SPEC-001 aprovada em 29/11/2026
+- **Status:** waves 1 a 4 executadas em 29/11/2026; Wave 5 (extra) não executada
 - **Arquitetura:** `docs/architecture.md`
 - **Contratos:** `docs/contracts/`
 - **Dados:** `docs/data-medallion.md`

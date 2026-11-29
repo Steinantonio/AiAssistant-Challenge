@@ -1,7 +1,6 @@
 # Tratamento dos dados
 
-**Estado:** definido em 29/11/2026; os arquivos de `data/curated/` serão criados na
-Wave 1, com estes valores.
+**Estado:** definido e implementado em 29/11/2026, em `data/curated/`.
 
 O enunciado permite usar o que for necessário e tratar os dados. Como os dados são
 fictícios e sob controle do projeto, corrigimos o que está quebrado, completamos o
@@ -14,7 +13,7 @@ que falta para os cenários de atendimento e acrescentamos itens sintéticos.
 - A camada Silver aplica `curated` sobre o Bronze e valida o resultado. Correção
   cujo valor original não confere interrompe a carga.
 
-| Arquivo planejado | Conteúdo |
+| Arquivo | Conteúdo |
 | --- | --- |
 | `corrections.csv` | tabela, registro, campo, valor original, valor novo, motivo |
 | `products_added.csv` | produtos sintéticos |
@@ -66,7 +65,7 @@ original; preços e características são fictícios.
 | 212 | Violoncelo Eagle Cordas 4 Studio 4/4 | 8 | 3490.00 | 2 | `active` |
 | 213 | Contrabaixo Acústico Eagle Cordas 5 Pro 3/4 | 8 | 8490.00 | 0 | `coming_soon` |
 
-Cada um terá descrição coerente, `specs` em JSON e `created_at` anterior aos
+Cada um tem descrição coerente, `specs` em JSON e `created_at` anterior aos
 pedidos. Não há promoção para eles.
 
 ## Entrega e canal de compra

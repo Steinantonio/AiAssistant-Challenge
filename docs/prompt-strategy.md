@@ -1,7 +1,7 @@
 # Estratégia de persona e prompt
 
-**Estado:** proposta para a SPEC-001. O texto final do prompt será versionado
-junto do código e ajustado pela avaliação (`evaluation.md`).
+**Estado:** implementado em `src/emporio_assistant/application/prompt.py` (versão
+5), ajustado pela avaliação (`evaluation.md`).
 
 ## Persona
 

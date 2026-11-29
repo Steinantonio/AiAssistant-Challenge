@@ -31,7 +31,22 @@ Mesmo modelo (`gemini-3.5-flash-lite`), 24 casos, uma execução por caso.
 | 2 | v2 | 20 | E19: **prazo de devolução errado** (21/03 em vez de 27/03). E17 e E24: "não temos" por categoria errada. E10 sem rastreio | Guarda confere datas; busca refeita sem a categoria; prompt v3 |
 | 3 | v3 | 20 | E08 e E16: anunciou a consulta e o registro sem chamar a tool. E17 categoria errada | Prompt v4 |
 | 4 | v4 | 23 | E17 omitiu o saxofone esgotado. Revisão manual: E15 não recusou de forma explícita, E18 trocou rótulos, E10 status em inglês | Prompt v5 |
-| 5 | v5 | ver `docs/evaluation-report.md` | | |
+| 5 | v5 | 23 | E24: disse não haver contrabaixo acústico. Ao gravar os exemplos, **afirmou ter registrado um encaminhamento sem chamar a tool** | AC-001-23: o servidor exige o registro |
+| 6 | v5 | 22 | Código final, após a revisão independente: E17 e E24 | Mantidos como limitação conhecida |
+
+## Revisão independente
+
+Um subagente revisor, somente leitura, não encontrou falha grave nem vazamento e
+confirmou as garantias de propriedade do pedido, allowlist, fontes e segredos.
+Apontou sete defeitos, todos corrigidos com teste:
+
+- Falso positivo na detecção de encaminhamento ("seu pedido foi registrado").
+- Inteiro enviado como `3.0` quebrava a busca; `NaN` e `Infinity` eram aceitos.
+- Guarda não conferia valor sem "R$", data de um dígito nem o ano.
+- `LLM_MAX_RETRIES` negativo gerava traceback; cliente `0` virava o padrão.
+
+Também indicou três critérios sem teste suficiente (CLI, condições de devolução e
+encaminhamento inválido), agora cobertos.
 
 ## O que isso ensinou
 

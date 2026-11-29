@@ -26,8 +26,8 @@ T-001-15) estavam apenas planejadas e foram substituídas por T-001-20 em diante
 | T-001-27 | 3 | Orquestração, prompt, fontes e encaminhamento | T-001-25a, 25b, 26, 27a | Testes com modelo falso | concluída |
 | T-001-28 | 3 | CLI e composição | T-001-27 | Conversa real e erro sem chave | concluída |
 | T-001-29 | 4 | Executar a avaliação e corrigir falhas | T-001-28 | Relatório por caso | concluída |
-| T-001-30 | 4 | Gravar 3 a 5 transcrições reais | T-001-29 | `examples/` | planejada |
-| T-001-31 | 4 | README final, rastreabilidade e log de IA | T-001-30 | Clone limpo segue o README | planejada |
+| T-001-30 | 4 | Gravar 3 a 5 transcrições reais | T-001-29 | `examples/` | concluída |
+| T-001-31 | 4 | README final, rastreabilidade e log de IA | T-001-30 | Clone limpo segue o README | concluída |
 | T-001-32 | 4 | Publicar o repositório e conferir a versão final | T-001-31 | https://github.com/Steinantonio/AiAssistant-Challenge | em andamento |
 | T-001-33 | 5 | API HTTP conforme OpenAPI (extra) | T-001-32 | Testes de contrato | opcional |
 | T-001-34 | 5 | UI web e deploy no Render (extra) | T-001-33 | Smoke test e health check | opcional |

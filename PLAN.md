@@ -35,18 +35,21 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 - SPEC-001 v3 `approved` em 29/11/2026.
 - Teste de tool calling feito (T-001-20): padrão `gemini-3.5-flash-lite`;
   alternativa `openai/gpt-oss-120b` no Groq.
-- Nenhum código de aplicação, teste de aplicação ou avaliação executado.
 - `.env` local criado e ignorado pelo Git.
 - Repositório público em https://github.com/Steinantonio/AiAssistant-Challenge; enviar cada commit.
 
+- Aplicação implementada (waves 1 a 4): CLI, 234 testes, ruff e import-linter
+  passando.
+- Avaliação no código final: 22 de 24, casos críticos aprovados.
+- 5 conversas em `examples/`; clone limpo conferido.
+
 ## Próximos passos
 
-1. Executar o plano aprovado em `specs/001-customer-assistant/plan.md`.
-2. Wave 1: estrutura, dependências com documento explicativo, dados tratados.
-3. Waves 2 a 4 conforme `specs/001-customer-assistant/tasks.md`.
-4. Wave 5 somente se sobrar tempo.
+1. Revisão humana do README, dos exemplos e dos dados sintéticos.
+2. Enviar o link do repositório respondendo ao e-mail, antes de 01/12 às 23:59.
+3. Depois do envio e do prazo, não alterar o repositório.
+4. Wave 5 (API, UI, deploy) não implementada.
 
 ## Pendências e riscos
 
-- Implementação inteira em cerca de dois dias.
-- Cota gratuita pode limitar a avaliação (24 casos).
+- Variação do modelo e cota do plano gratuito.

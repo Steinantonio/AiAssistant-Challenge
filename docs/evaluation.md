@@ -1,6 +1,7 @@
 # Avaliação do agente
 
-**Estado:** conjunto proposto; **nenhum caso foi executado** (não há agente).
+**Estado:** executado em 29/11/2026; resultado em `evaluation-report.md`. Os casos
+estão em `evals/cases.py`.
 
 ## Duas camadas de prova
 

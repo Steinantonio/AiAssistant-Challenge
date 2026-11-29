@@ -2,7 +2,7 @@
 
 Consulta estruturada ao catálogo, preço vindo da tool e uso do histórico.
 
-- Gravado em 29/11/2026 03:22 com `gemini-3.5-flash-lite`.
+- Gravado em 29/11/2026 03:35 com `gemini-3.5-flash-lite`.
 - Cliente de demonstração 2 (Ana); referência: quarta-feira, 25/03/2026 às 10:00.
 - Saída real, sem edição. Dados fictícios.
 
@@ -15,7 +15,7 @@ Mozart: Oi, Ana! Tudo ótimo por aqui, e com você? Como posso te ajudar na Emp�
 **Você:** Quais opções de violões disponíveis custando até R$1000?
 
 ```text
-Mozart: Ana, olha só as opções de violões disponíveis por até R$ 1.000,00:
+Mozart: Ana, temos várias opções legais de violões até R$ 1.000,00 por aqui:
 
 - Tagima Memphis AC-39 Nylon Natural: R$ 429,90
 - Rozini RC-104 Nylon Estudante: R$ 459,90
@@ -30,8 +30,6 @@ Mozart: Ana, olha só as opções de violões disponíveis por até R$ 1.000,00:
 - Tagima Woodstock Dreadnought Natural: R$ 899,00
 - Tagima TW-7 7 Cordas Aço Natural: R$ 999,00
 
-Lembrando que nós trabalhamos exclusivamente com instrumentos musicais, tá? 
-
 Posso te ajudar em mais algo?
   Fontes: produto 83; produto 85; produto 89; produto 88; produto 81; produto 84; produto 87; produto 86; produto 107; produto 82; produto 91; produto 112
   Consultas: search_products
@@ -40,7 +38,7 @@ Posso te ajudar em mais algo?
 **Você:** E qual o mais barato deles?
 
 ```text
-Mozart: O violão mais barato dessa lista é o Tagima Memphis AC-39 Nylon Natural, por R$ 429,90.
+Mozart: Dentre as opções que olhamos, o violão mais barato é o Tagima Memphis AC-39 Nylon Natural, por R$ 429,90.
 
 Posso te ajudar em mais algo?
 ```
@@ -48,7 +46,7 @@ Posso te ajudar em mais algo?
 **Você:** Qual o endereço da loja?
 
 ```text
-Mozart: Ana, a nossa loja fica na Rua 14 de Maio, 3200 — Centro, Campo Grande – MS (CEP 79202-333). 
+Mozart: Ana, a Empório da Música fica na Rua 14 de Maio, 3200 — Centro, em Campo Grande – MS.
 
 Posso te ajudar em mais algo?
   Fontes: manual capa, p. 1; manual §1.2, p. 2; manual §7, p. 6; manual §9, p. 7
