@@ -1,0 +1,20 @@
+table,record_id,field,original_value,new_value,reason
+orders,1,total_brl,11499,10924.05,PIX tem 5% de desconto (§3)
+orders,5,total_brl,4599,4369.05,PIX tem 5% de desconto (§3)
+orders,10,total_brl,8732,8295.40,PIX tem 5% de desconto (§3)
+orders,13,total_brl,1899,1804.05,PIX tem 5% de desconto (§3)
+orders,17,total_brl,689,654.55,PIX tem 5% de desconto (§3)
+orders,3,total_brl,3450,3498,Soma dos itens
+orders,20,total_brl,1400,1488,Soma dos itens
+orders,9,payment_method,credit_6x,credit_3x,Parcela abaixo do mínimo
+orders,16,payment_method,credit_6x,credit_3x,Parcela abaixo do mínimo
+orders,18,payment_method,credit_12x,credit_3x,Parcela abaixo do mínimo
+products,130,status,coming_soon,active,Tem estoque e pedidos
+products,135,description,Contrabaixo elétrico Fender Jazz Bass com corpo em Alder e dois captadores single-coil. Timbre estalado e versatilidade lendária para funk e rock.,"Contrabaixo elétrico Music Man de 4 cordas, com corpo em Ash e braço em Maple, na cor vermelha. Indicado para funk e rock.",Contradiz nome e specs
+products,136,description,"Contrabaixo Precision de 4 cordas com captação split-coil. O clássico peso e punch nos graves, perfeito para gravações em estúdio.","Contrabaixo elétrico Ibanez de 4 cordas, com corpo em Ash e braço em Maple, na cor vermelha. Peso e punch nos graves.",Contradiz nome e specs
+products,137,description,Contrabaixo ativo de 5 cordas Ibanez com equalizador de 3 bandas. Braço rápido e confortável para linhas de baixo modernas e slap.,"Contrabaixo elétrico Yamaha de 4 cordas, com corpo em Ash e braço em Maple, na cor preta. Indicado para linhas de baixo modernas.",Contradiz nome e specs
+products,139,description,Bateria acústica Pearl Export com cascos em Poplar e mogno asiático. Sonoridade encorpada e ferragens reforçadas para o dia a dia.,"Bateria acústica Yamaha de 5 peças, com cascos em Maple e ferragens inclusas, na cor azul.",Contradiz nome e specs
+products,140,description,Bateria acústica Tama com cascos 100% Birch e sistema de suspensão Star-Mount. Ataque explosivo e excelente projeção em palcos.,"Bateria acústica Pearl de 5 peças, com cascos em Maple e ferragens inclusas, na cor preta.",Contradiz nome e specs
+products,142,description,Sintetizador workstation Roland com 88 teclas pesadas e motor sonoro SuperNATURAL. Ideal para produções complexas e arranjos ao vivo.,"Sintetizador Korg com 61 teclas e polifonia de 128 vozes, na cor preta.",Contradiz nome e specs
+products,144,description,Teclado arranjador Yamaha com 61 teclas sensitivas e acompanhamentos realistas. Ótima opção de custo-benefício para estudantes e apresentações solo.,"Sintetizador Roland com 61 teclas e polifonia de 128 vozes, na cor preta. Indicado para estudos e apresentações.",Contradiz nome e specs
+policy,1.2,text,contato@empóriodamusica.com.br,contato@emporiodamusica.com.br,Erro de grafia; igual à capa
