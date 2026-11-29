@@ -31,3 +31,6 @@ desafio_tecnico_ai_eng_artefact.pdf
 
 # Resultados brutos da avaliação (o relatório versionado fica em docs/)
 evals/results.json
+
+# Configuração local de ferramentas de desenvolvimento
+.claude/

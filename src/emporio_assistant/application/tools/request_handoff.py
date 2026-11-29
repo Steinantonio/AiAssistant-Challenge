@@ -1,5 +1,6 @@
 """Encaminhamento de demonstração: registra um ticket e não notifica ninguém."""
 
+import itertools
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -23,12 +24,13 @@ class RequestHandoff:
     def __init__(self, orders: OrderRepository) -> None:
         self._orders = orders
         self.tickets: list[Ticket] = []
+        self._numbers = itertools.count(1)  # seguro entre requisições simultâneas
 
     def __call__(self, arguments: Mapping[str, Any], context: TurnContext) -> dict[str, Any]:
         owned = {order.order_id for order in self._orders.orders_for_customer(context.customer.customer_id)}
         order_id = arguments.get("order_id")
         ticket = Ticket(
-            ticket_ref=f"DEMO-{len(self.tickets) + 1}",
+            ticket_ref=f"DEMO-{next(self._numbers)}",
             reason=arguments["reason"],
             summary=arguments["summary"],
             order_id=order_id if order_id in owned else None,

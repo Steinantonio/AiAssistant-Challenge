@@ -1,0 +1,38 @@
+{
+  "store_name": "Empório da Música",
+  "tagline": "Sua música começa aqui.",
+  "assistant_name": "Mozart",
+  "greeting": "Oi! Eu sou o Mozart, assistente virtual da loja. Posso ajudar com instrumentos, preços, seus pedidos e as políticas da loja.",
+  "notice": "Demonstração com dados fictícios. Não digite dados pessoais: no plano gratuito, o provedor do modelo pode usar o conteúdo enviado.",
+  "theme": {
+    "primary": "#1b5175",
+    "primary-contrast": "#ffffff",
+    "accent": "#c47f14"
+  },
+  "personas": [
+    {
+      "key": "ana",
+      "label": "Ana",
+      "customer_id": 2,
+      "hint": "Um pedido a caminho e um entregue há poucos dias",
+      "suggestions": [
+        "Quais violões vocês têm até R$ 1000?",
+        "Me arrependi da compra, posso devolver meu pedido?",
+        "Posso parcelar R$ 450 em 5x?",
+        "Meu violão chegou arranhado, quero reclamar"
+      ]
+    },
+    {
+      "key": "pedro",
+      "label": "Pedro",
+      "customer_id": 3,
+      "hint": "Pedidos antigos e uma compra na loja física",
+      "suggestions": [
+        "Quais são os meus pedidos?",
+        "Me arrependi do pedido 22",
+        "Quanto custa o Takamine GD20?",
+        "Vocês têm saxofone?"
+      ]
+    }
+  ]
+}

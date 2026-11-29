@@ -1,6 +1,6 @@
 """Composição: liga adaptadores, tools e casos de uso."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -44,22 +44,29 @@ def build_handlers(root: Path) -> tuple[dict[str, ToolHandler], object]:
     return handlers, dataset
 
 
-def build_assistant(
+def build_assistants(
     settings: Settings,
+    customer_ids: Sequence[int],
     root: Path = PROJECT_ROOT,
     llm: LLMClient | None = None,
     overrides: Mapping[str, ToolHandler] | None = None,
-) -> Assistant:
-    """``llm`` e ``overrides`` permitem testes e injeção de falha na avaliação."""
+) -> dict[int, Assistant]:
+    """Um caso de uso por cliente, com dados, tools e provedor carregados uma única vez.
+
+    ``llm`` e ``overrides`` permitem testes e injeção de falha na avaliação.
+    """
     handlers, dataset = build_handlers(root)
     handlers.update(overrides or {})
-    customer = dataset.orders.customer(settings.customer_id)
-    if customer is None:
-        raise ConfigError(f"Cliente de demonstração {settings.customer_id} não existe.")
     try:
         clock = SystemClock(settings.reference_datetime)
     except ValueError:
         raise ConfigError("Data de referência inválida. Use, por exemplo, 2026-03-25T10:00:00.") from None
+    contexts = []
+    for customer_id in customer_ids:
+        customer = dataset.orders.customer(customer_id)
+        if customer is None:
+            raise ConfigError(f"Cliente de demonstração {customer_id} não existe.")
+        contexts.append(DemoCustomerContext(customer.customer_id, customer.first_name))
     llm = llm or OpenAICompatibleLLM(
         settings.base_url,
         settings.api_key,
@@ -67,7 +74,19 @@ def build_assistant(
         timeout=settings.timeout_seconds,
         max_retries=settings.max_retries,
     )
-    context = DemoCustomerContext(customer.customer_id, customer.first_name)
     schemas = load_tool_schemas(root / "docs" / "contracts" / "agent-tools.schema.json")
     dispatcher = ToolDispatcher(handlers, with_catalog_categories(schemas, dataset.catalog.categories()))
-    return Assistant(AnswerMessage(llm, dispatcher, clock, context), context, clock)
+    return {
+        context.customer_id: Assistant(AnswerMessage(llm, dispatcher, clock, context), context, clock)
+        for context in contexts
+    }
+
+
+def build_assistant(
+    settings: Settings,
+    root: Path = PROJECT_ROOT,
+    llm: LLMClient | None = None,
+    overrides: Mapping[str, ToolHandler] | None = None,
+) -> Assistant:
+    assistants = build_assistants(settings, [settings.customer_id], root, llm, overrides)
+    return assistants[settings.customer_id]

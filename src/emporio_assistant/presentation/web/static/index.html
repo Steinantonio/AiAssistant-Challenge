@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Atendimento</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1 id="store-name">Atendimento</h1>
+        <p id="tagline" class="tagline"></p>
+      </div>
+      <button type="button" id="restart" class="ghost">Nova conversa</button>
+    </header>
+
+    <fieldset class="personas">
+      <legend>Conversar como (cliente fictício)</legend>
+      <div id="persona-options" class="persona-options"></div>
+      <p id="persona-hint" class="hint" aria-live="polite"></p>
+    </fieldset>
+
+    <main class="chat">
+      <ol id="messages" class="messages" aria-live="polite" aria-label="Conversa"></ol>
+      <p id="status" class="status" role="status"></p>
+    </main>
+
+    <div id="suggestions" class="suggestions" aria-label="Sugestões de pergunta"></div>
+
+    <form id="composer" class="composer">
+      <label for="message" class="visually-hidden">Sua mensagem</label>
+      <textarea id="message" rows="2" placeholder="Escreva sua mensagem" required></textarea>
+      <button type="submit" id="send">Enviar</button>
+      <p class="composer-help">Enter envia; Shift + Enter quebra a linha. <span id="counter"></span></p>
+    </form>
+
+    <footer id="notice" class="notice"></footer>
+    <noscript><p class="notice">Esta página precisa de JavaScript.</p></noscript>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>

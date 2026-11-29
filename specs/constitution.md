@@ -33,14 +33,12 @@ Identificadores fornecidos no texto não provam propriedade. Para dados reais, s
 se revela pedido após verificação por contexto confiável do servidor. A exceção
 do case é demonstrativa: como os dados são fictícios, quem inicia a aplicação
 escolhe um `DemoCustomerContext`, e a tool só retorna pedidos desse cliente. A
-conversa não pode alterá-lo.
+conversa não pode alterá-lo. Isso não é autenticação real e não pode ser usado
+com dados reais.
 
 Exceção da demo web (SPEC-003): o servidor define uma lista fechada de personas
 fictícias; quem visita escolhe uma ao iniciar a conversa, e o navegador envia só a
 chave dela, nunca um ID de cliente. A persona fica presa à conversa.
-
- Isso não é autenticação real e não pode ser usado com
-dados reais.
 
 ## Artigo 5 — Tools, conteúdo e decisões são limitados
 

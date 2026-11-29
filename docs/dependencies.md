@@ -19,15 +19,19 @@ Para quem está conhecendo Python. Versões instaladas em 29/11/2026.
 | `pypdf` | 7.2.0 | Extrai o texto do manual em PDF. | `infrastructure` |
 | `jsonschema` | 4.26.0 | Confere se os argumentos que o modelo envia a uma tool respeitam o contrato JSON. | dispatcher em `application` |
 | `snowballstemmer` | 3.1.1 | Reduz palavras ao radical em português ("parcelar" e "parcelamento"), para a busca no manual. | índice em `infrastructure` |
+| `fastapi` | 0.165.0 | Cria a API HTTP a partir de funções Python e valida o corpo das requisições (usa o `pydantic`). | `presentation/web` |
+| `uvicorn` | 0.55.0 | Servidor que executa a aplicação FastAPI e recebe as conexões. | comando de início |
 | `tzdata` | 2026.6 | Base de fusos horários. O Windows não traz uma que o Python use, e precisamos de `America/Campo_Grande`. | relógio |
 
-O `pip` também instala dependências dessas bibliotecas, como `httpx` (requisições
-HTTP) e `pydantic` (validação de dados), usadas pelo `openai`.
+O `pip` também instala dependências dessas bibliotecas, como `httpx2` (requisições
+HTTP, usada pelo `openai`), `pydantic` (validação de dados) e `starlette` (base do
+FastAPI).
 
 ## Só para desenvolvimento
 
 | Pacote | Versão | Para que serve | Comando |
 | --- | --- | --- | --- |
+| `httpx` | 0.29.0 | Cliente HTTP usado pelos testes da API, sem abrir porta. | testes |
 | `pytest` | 9.2.0 | Roda os testes: arquivos `test_*.py` com funções `test_*` e `assert`. | `.venv\Scripts\python -m pytest` |
 | `ruff` | 0.17.6 | Aponta erros e padroniza a formatação. | `.venv\Scripts\ruff check .` |
 | `import-linter` | 2.17 | Falha se uma camada importar o que não pode (por exemplo, o domínio importando o SDK do modelo). | `.venv\Scripts\lint-imports` |
