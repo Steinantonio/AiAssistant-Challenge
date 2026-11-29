@@ -28,3 +28,6 @@ data/cache/
 
 # Enunciado do processo seletivo: material de terceiros, fica fora do repositório
 desafio_tecnico_ai_eng_artefact.pdf
+
+# Resultados brutos da avaliação (o relatório versionado fica em docs/)
+evals/results.json

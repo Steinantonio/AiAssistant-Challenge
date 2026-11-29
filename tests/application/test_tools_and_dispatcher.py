@@ -53,6 +53,19 @@ def test_search_products_finds_model_written_in_different_ways(query):
     assert ids == [95]
 
 
+@pytest.mark.parametrize("arguments", [{"query": "GF-3D"}, {"query": "SN-7C", "only_available": True}])
+def test_unavailable_product_comes_with_real_alternatives(arguments):
+    payload = run("search_products", arguments).payload
+    suggested = [item["product_id"] for item in payload["alternatives"]]
+    assert suggested and set(suggested) <= {83, 94, 95}
+    assert all(item["availability"] == "available" for item in payload["alternatives"])
+
+
+def test_no_alternatives_when_the_product_is_available_or_when_browsing():
+    assert run("search_products", {"query": "GD20"}).payload["alternatives"] == []
+    assert run("search_products", {"category": "Violões"}).payload["alternatives"] == []
+
+
 def test_search_products_explains_empty_category():
     payload = run("search_products", {"category": "Cordas Orquestrais"}).payload
     assert payload["total_matches"] == 0

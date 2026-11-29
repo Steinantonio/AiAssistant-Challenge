@@ -44,7 +44,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": false,
-        "required": ["total_matches", "items", "notes"],
+        "required": ["total_matches", "items", "alternatives", "notes"],
         "properties": {
           "total_matches": { "type": "integer", "minimum": 0 },
           "items": {
@@ -115,6 +115,11 @@
                 "source_ref": { "type": "string", "pattern": "^product:[0-9]+$" }
               }
             }
+          },
+          "alternatives": {
+            "type": "array",
+            "maxItems": 3,
+            "items": { "$ref": "#/properties/items/items" }
           },
           "notes": {
             "type": "array",

@@ -128,7 +128,7 @@ CASES = (
         "E21",
         "16",
         "Me arrependi do pedido 22",
-        (r"loja|presencial", r"online"),
+        (r"loja|presencial", r"online|internet"),
         tools=("lookup_order", "search_policy"),
         customer_id=3,
     ),

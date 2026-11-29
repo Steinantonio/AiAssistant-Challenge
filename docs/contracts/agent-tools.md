@@ -40,6 +40,10 @@ A validação completa sempre acontece no servidor.
 - `description` é `null` quando há `name_description_mismatch` (proteção para
   dado novo inconsistente; os casos conhecidos são corrigidos no tratamento).
 - `notes` traz avisos sobre o resultado, como categoria sem nenhum item.
+- `alternatives`: quando há `query` e nada do que ela encontra está disponível,
+  o servidor devolve até 3 itens disponíveis da mesma categoria, os de preço mais
+  próximo. Assim o modelo não precisa adivinhar substitutos (ver
+  `docs/ai/003-implementation-log.md`).
 
 ## `search_policy`
 

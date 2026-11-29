@@ -10,6 +10,7 @@ from ...domain.text import normalize, search_tokens
 from ..context import TurnContext
 from ..ports import CatalogRepository
 
+MAX_ALTERNATIVES = 3
 _STOPWORDS = {"a", "o", "de", "da", "do", "e", "em", "um", "uma", "para", "com"}
 
 
@@ -23,6 +24,7 @@ class SearchProducts:
         max_price = arguments.get("max_price_brl")
 
         matches = []
+        asked = []  # o que a busca por nome encontrou, disponível ou não
         for product in self._catalog.products().values():
             category = categories[product.category_id]
             promotion = promotions.get(product.product_id)
@@ -31,6 +33,8 @@ class SearchProducts:
                 continue
             if "query" in arguments and not _matches(arguments["query"], product.name, category):
                 continue
+            if "query" in arguments:
+                asked.append((final, product))
             if max_price is not None and final > Decimal(str(max_price)):
                 continue
             if arguments.get("only_available") and availability(product) is not Availability.AVAILABLE:
@@ -44,12 +48,39 @@ class SearchProducts:
         items = [
             _item(product, category, promotion) for _, _, product, category, promotion in matches[:limit]
         ]
+        alternatives = self._alternatives(asked, categories, promotions)
         notes = []
         if not matches:
             notes.append("Nenhum produto do catálogo atende a esses filtros.")
         elif len(matches) > len(items):
             notes.append(f"Há {len(matches)} resultados; apenas {len(items)} estão listados.")
-        return {"total_matches": len(matches), "items": items, "notes": notes}
+        return {
+            "total_matches": len(matches),
+            "items": items,
+            "alternatives": alternatives,
+            "notes": notes,
+        }
+
+    def _alternatives(
+        self,
+        asked: list[tuple[Decimal, Product]],
+        categories: Mapping[int, str],
+        promotions: Mapping[int, Promotion],
+    ) -> list[dict[str, Any]]:
+        """Substitutos reais quando nada do que foi pedido pode ser comprado."""
+        if not asked or any(availability(product) is Availability.AVAILABLE for _, product in asked):
+            return []
+        target_price, target = min(asked, key=lambda found: found[1].product_id)
+        options = [
+            (abs(_final_price(product, promotions.get(product.product_id)) - target_price), product)
+            for product in self._catalog.products().values()
+            if product.category_id == target.category_id and availability(product) is Availability.AVAILABLE
+        ]
+        options.sort(key=lambda option: (option[0], option[1].product_id))
+        return [
+            _item(product, categories[product.category_id], promotions.get(product.product_id))
+            for _, product in options[:MAX_ALTERNATIVES]
+        ]
 
 
 def _matches(query: str, name: str, category: str) -> bool:
