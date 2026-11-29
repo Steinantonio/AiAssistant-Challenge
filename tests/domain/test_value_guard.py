@@ -5,6 +5,7 @@ import pytest
 from emporio_assistant.domain.value_guard import (
     amounts_in_evidence,
     amounts_in_user_text,
+    dates_in,
     tracking_codes,
     ungrounded_values,
 )
@@ -32,6 +33,15 @@ def test_policy_text_and_user_numbers_are_evidence():
     amounts |= amounts_in_user_text("Tem violão até 1.000?")
     assert ungrounded_values("Até R$ 1.000, e o frete é R$ 35,00.", amounts, set()) == set()
     assert Decimal("1000.00") in amounts
+
+
+def test_guard_blocks_dates_without_source():
+    dates = dates_in('{"deadline": "2026-03-27"} Semana do Músico: 22 de novembro')
+    assert ungrounded_values("Até 27/03/2026, ou 27 de março. Dia 22/11.", set(), set(), dates) == set()
+    assert ungrounded_values("O prazo vai até 21/03/2026.", set(), set(), dates) == {"21/03/2026"}
+    assert ungrounded_values("até 21 de março", set(), set(), dates) == {"21 de março"}
+    # tamanhos de instrumento e proporções não são datas
+    assert ungrounded_values("Violino 4/4, baixo 3/4, captadores 85/15", set(), set(), set()) == set()
 
 
 def test_tracking_code_format_follows_the_manual():

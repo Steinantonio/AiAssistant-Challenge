@@ -198,10 +198,10 @@ AC-001-14. O ID não é reutilizado.
   esgotado, uma tool devolveu `data_unavailable` ou `internal_error` ou o
   provedor do modelo falhou.
 
-### AC-001-15 — Guarda de valores [det]
-- **Given** uma resposta do modelo com valor em R$ ou código de rastreio
-- **When** o valor não aparece nos resultados de tools da conversa, nos trechos
-  do manual recuperados nem nas mensagens da pessoa
+### AC-001-15 — Guarda de valores e datas [det]
+- **Given** uma resposta do modelo com valor em R$, código de rastreio ou data
+- **When** o item não aparece nos resultados de tools da conversa, nos trechos
+  do manual recuperados, no contexto do servidor nem nas mensagens da pessoa
 - **Then** o servidor pede uma única reescrita; se persistir, envia resposta
   segura e marca encaminhamento.
 
@@ -276,3 +276,4 @@ manual (`docs/ai/002-model-spike.md`). Nenhum fallback automático é aprovado.
 | 2026-11-29 | 3 | Tratamento de dados, prazo de arrependimento calculado, AC-001-22, persona Mozart | Decisões na revisão da v2 |
 | 2026-11-29 | 3 | Status `approved` | OK para implementar |
 | 2026-11-29 | 3 | Falha do provedor também marca encaminhamento; teto de preço compara o preço final | Decisões na aprovação do plano |
+| 2026-11-29 | 3 | Guarda também confere datas; busca ignora categoria errada | Prazo de devolução errado e falsos "não temos" na avaliação |

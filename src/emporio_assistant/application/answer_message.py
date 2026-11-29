@@ -7,6 +7,7 @@ from decimal import Decimal
 from ..domain.value_guard import (
     amounts_in_evidence,
     amounts_in_user_text,
+    dates_in,
     tracking_codes,
     ungrounded_values,
 )
@@ -35,6 +36,7 @@ class Conversation:
     history: list[ChatMessage] = field(default_factory=list)
     amounts: set[Decimal] = field(default_factory=set)
     tracking: set[str] = field(default_factory=set)
+    dates: set[tuple[int, int]] = field(default_factory=set)
 
 
 @dataclass(frozen=True)
@@ -60,8 +62,11 @@ class AnswerMessage:
         conversation.amounts |= amounts_in_user_text(user_text)
         conversation.tracking |= tracking_codes(user_text)
         question = ChatMessage("user", user_text)
+        instructions = system_prompt(context)
+        # Datas que o servidor informou (hoje, reabertura) ou que a pessoa escreveu.
+        conversation.dates |= dates_in(user_text) | dates_in(instructions)
         messages = [
-            ChatMessage("system", system_prompt(context)),
+            ChatMessage("system", instructions),
             *conversation.history[-HISTORY_MESSAGES:],
             question,
         ]
@@ -115,11 +120,12 @@ class AnswerMessage:
                 if outcome.error_code is None:
                     conversation.amounts |= amounts_in_evidence(outcome.payload)
                     conversation.tracking |= tracking_codes(body)
+                    conversation.dates |= dates_in(body)
                 messages.append(ChatMessage("tool", body, tool_call_id=call.id))
         return None
 
     def _unknown_values(self, conversation: Conversation, text: str) -> set[str]:
-        return ungrounded_values(text, conversation.amounts, conversation.tracking)
+        return ungrounded_values(text, conversation.amounts, conversation.tracking, conversation.dates)
 
     def _rewrite(
         self, conversation: Conversation, messages: list[ChatMessage], text: str

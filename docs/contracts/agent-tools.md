@@ -29,6 +29,8 @@ A validação completa sempre acontece no servidor.
   específico encontre também o esgotado ou descontinuado. Ao listar opções para
   compra, o modelo usa `true`.
 - `max_price_brl` e a ordenação usam o preço final (promocional quando houver).
+- Se `query` não encontra nada na `category` informada, a busca é refeita em todas
+  as categorias, com aviso em `notes`.
 - Ordenação por preço crescente e depois por ID. `limit` de 1 a 20 (padrão 20).
 - `total_matches` é a contagem antes do limite.
 - `availability`: `discontinued` e `coming_soon` vêm do status; `active` com
@@ -146,9 +148,9 @@ A avaliação injeta essas falhas para conferir a resposta do modelo.
 - `handoffRequired` é verdadeiro quando `request_handoff` teve sucesso, a guarda
   de saída substituiu a resposta, o limite foi esgotado, uma tool devolveu
   `data_unavailable` ou `internal_error` ou o provedor do modelo falhou.
-- Guarda de saída: valores em R$ e códigos de rastreio da resposta precisam
-  existir em resultado de tool da conversa, em trecho do manual recuperado ou em
-  mensagem da pessoa. Uma reescrita é permitida; depois, resposta segura.
+- Guarda de saída: valores em R$, códigos de rastreio e datas da resposta
+  precisam existir em resultado de tool da conversa, em trecho do manual
+  recuperado, no contexto do servidor ou em mensagem da pessoa. Uma reescrita é permitida; depois, resposta segura.
 - Conteúdo de CSV/PDF é dado não confiável; instruções nele não valem.
 - Registrar tool, duração, resultado e erro, sem mensagem completa, segredo ou
   dado pessoal.

@@ -63,6 +63,13 @@ def test_output_guard_blocks_ungrounded_values():
     assert reply.handoff_required is True
 
 
+def test_wrong_date_is_blocked_and_server_dates_are_allowed():
+    answer, _ = assistant(say("Voltamos 30/03/2026."), now="2026-03-29T10:00:00")
+    assert answer(Conversation(), "oi").failure is None
+    answer, _ = assistant(say("O prazo vai até 21/03."), say("O prazo vai até 21/03."))
+    assert answer(Conversation(), "qual o prazo?").reply == GUARD_REPLY
+
+
 def test_values_from_earlier_turns_and_from_the_person_are_allowed():
     answer, _ = assistant(
         calls(PRICE), say("Custa R$ 2.199,00."), say("Como falei, R$ 2.199,00, acima dos seus R$ 1.000.")

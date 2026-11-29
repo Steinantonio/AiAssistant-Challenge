@@ -1,4 +1,4 @@
-"""Guarda de saída: valores em reais e rastreios precisam ter origem (AC-001-15)."""
+"""Guarda de saída: valores em reais, rastreios e datas precisam ter origem (AC-001-15)."""
 
 import re
 from collections.abc import Mapping
@@ -8,6 +8,24 @@ from typing import Any
 _NUMBER = r"\d(?:[\d.,]*\d)?"
 _MONEY = re.compile(rf"R\$\s*({_NUMBER})|({_NUMBER})\s*reais", re.IGNORECASE)
 _TRACKING = re.compile(r"\bBR[A-Z0-9]{9}BR\b")
+_MONTHS = (
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+)
+# Dia e mês com dois dígitos, para não confundir com tamanhos de instrumento como 4/4.
+_NUMERIC_DATE = re.compile(r"(?<![\d/])(\d{2})/(\d{2})(?:/\d{4})?(?![\d/])")
+_WRITTEN_DATE = re.compile(rf"\b(\d{{1,2}})º?\s+de\s+({'|'.join(_MONTHS)})\b", re.IGNORECASE)
+_ISO_DATE = re.compile(r"(?<!\d)\d{4}-(\d{2})-(\d{2})(?!\d)")
 
 
 def parse_amount(raw: str) -> Decimal | None:
@@ -52,7 +70,28 @@ def tracking_codes(text: str) -> set[str]:
     return set(_TRACKING.findall(text))
 
 
-def ungrounded_values(reply: str, amounts: set[Decimal], codes: set[str]) -> set[str]:
-    """Trechos da resposta sem origem em tool, manual ou mensagem da pessoa."""
+def _dates_shown(text: str) -> dict[str, tuple[int, int]]:
+    """Datas escritas em português, como ``27/03`` ou ``27 de março``: texto -> (dia, mês)."""
+    found = {}
+    for match in _NUMERIC_DATE.finditer(text):
+        day, month = int(match.group(1)), int(match.group(2))
+        if 1 <= day <= 31 and 1 <= month <= 12:
+            found[match.group(0)] = (day, month)
+    for match in _WRITTEN_DATE.finditer(text):
+        found[match.group(0)] = (int(match.group(1)), _MONTHS.index(match.group(2).lower()) + 1)
+    return found
+
+
+def dates_in(text: str) -> set[tuple[int, int]]:
+    """Datas de uma evidência: no formato ISO das tools ou escritas em português."""
+    iso = {(int(day), int(month)) for month, day in _ISO_DATE.findall(text)}
+    return iso | set(_dates_shown(text).values())
+
+
+def ungrounded_values(
+    reply: str, amounts: set[Decimal], codes: set[str], dates: frozenset | set = frozenset()
+) -> set[str]:
+    """Trechos da resposta sem origem em tool, manual, contexto ou mensagem da pessoa."""
     unknown = {shown for shown, amount in amounts_in_reply(reply).items() if amount not in amounts}
+    unknown |= {shown for shown, date in _dates_shown(reply).items() if date not in dates}
     return unknown | (tracking_codes(reply) - codes)

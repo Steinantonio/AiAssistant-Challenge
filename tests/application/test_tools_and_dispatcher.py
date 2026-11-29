@@ -66,6 +66,12 @@ def test_no_alternatives_when_the_product_is_available_or_when_browsing():
     assert run("search_products", {"category": "Violões"}).payload["alternatives"] == []
 
 
+def test_wrong_category_falls_back_to_all_categories():
+    payload = run("search_products", {"query": "GD20", "category": "Cordas Orquestrais"}).payload
+    assert [item["product_id"] for item in payload["items"]] == [95]
+    assert "outras categorias" in payload["notes"][0]
+
+
 def test_search_products_explains_empty_category():
     payload = run("search_products", {"category": "Cordas Orquestrais"}).payload
     assert payload["total_matches"] == 0

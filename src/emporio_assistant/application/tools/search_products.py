@@ -43,6 +43,14 @@ class SearchProducts:
                 continue
             matches.append((final, product.product_id, product, category, promotion))
 
+        # O modelo às vezes erra a categoria (saxofone em "Metais"): procurar nas demais.
+        if "query" in arguments and "category" in arguments and not asked:
+            wider = self({k: v for k, v in arguments.items() if k != "category"}, context)
+            if wider["total_matches"] or wider["alternatives"]:
+                wider["notes"].insert(
+                    0, f"Nada em '{arguments['category']}'; resultados de outras categorias."
+                )
+                return wider
         matches.sort(key=lambda match: match[:2])
         limit = arguments.get("limit", 20)
         items = [

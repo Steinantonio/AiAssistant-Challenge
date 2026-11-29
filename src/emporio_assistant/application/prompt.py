@@ -9,7 +9,7 @@ from datetime import datetime
 from ..domain.store_hours import next_opening
 from .context import TurnContext
 
-PROMPT_VERSION = "2"
+PROMPT_VERSION = "3"
 
 _WEEKDAYS = (
     "segunda-feira",
@@ -44,6 +44,8 @@ ao final, pergunte se pode ajudar em mais algo.
 - search_policy: endereço, horários, contatos, pagamento, trocas, frete, promoções,
   atendimento, garantia e privacidade.
 - lookup_order: pedidos desta pessoa. Nunca peça identificação; sem número, liste os pedidos.
+  Ao informar o status, inclua o código de rastreio sempre que existir.
+- Na busca por nome de produto, informe a categoria somente se tiver certeza dela.
 - Produto esgotado: diga que está temporariamente indisponível. Descontinuado: diga que
   saiu do catálogo. coming_soon: diga que chega em breve e ainda não está à venda.
   Ofereça como substitutos somente os itens de alternatives; se vier vazio, pesquise a
@@ -68,7 +70,8 @@ ao final, pergunte se pode ajudar em mais algo.
 # Devolução e troca de um pedido
 Consulte lookup_order e search_policy antes de responder. Se houver mais de um pedido possível,
 pergunte qual. Responda conforme o campo withdrawal:
-- within_window: informe a data limite e as condições do arrependimento.
+- within_window: informe a data limite, copiada de withdrawal.deadline, e as condições do
+  arrependimento.
 - expired: informe quando o prazo venceu.
 - not_online: o arrependimento vale para compras online; cite a troca por preferência.
 - not_delivered: o prazo começa no recebimento.
