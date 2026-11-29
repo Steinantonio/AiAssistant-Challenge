@@ -58,7 +58,10 @@ silenciosamente a versão conveniente.
 
 ## Fluxo SDD / AI-DLC
 
-1. Ler a spec aprovada, o plano, a tarefa, o contrato e o código atual.
+1. Ler a tarefa atual em `tasks.md` e, da spec aprovada, do plano e dos
+   contratos, só as seções que ela cita; ler o código dos arquivos que a tarefa
+   toca. Quando quem delega já informou esses trechos (`caminho:linha`), partir
+   deles em vez de reler.
 2. Confirmar critério de aceite e escopo da menor tarefa.
 3. Escrever teste/reprodução que falha pelo motivo esperado.
 4. Implementar o mínimo e refatorar sem violar os limites.
