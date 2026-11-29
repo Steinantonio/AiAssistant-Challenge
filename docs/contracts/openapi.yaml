@@ -1,12 +1,11 @@
 openapi: 3.1.0
 info:
   title: Empório da Música Assistant API
-  version: 2.0.0-draft
+  version: 3.0.0
   description: >
-    Contrato do extra opcional (Wave 5); a interface principal do protótipo é a
-    CLI. O serviço consulta fixtures estáticas e um índice local de políticas;
-    não fornece integração operacional em tempo real. O agente usa tools
-    allowlisted.
+    API da interface web (SPEC-003), sobre o mesmo caso de uso da CLI. O serviço
+    consulta dados fictícios estáticos e um índice local de políticas; não fornece
+    integração operacional em tempo real.
 servers:
   - url: /
 paths:
@@ -28,17 +27,29 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/config:
+    get:
+      operationId: getConfig
+      summary: Identidade da loja, personas de demonstração e limites para a página
+      security: []
+      responses:
+        "200":
+          description: Configuração pública; não contém ID de cliente nem segredo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigResponse"
   /api/v1/chat:
     post:
       operationId: sendChatMessage
       summary: Envia uma mensagem ao assistente
       security: []
       description: >
-        O cliente não pode declarar identidade. O modo demo usa somente dados
-        sintéticos e um cliente de demonstração definido na configuração do
-        servidor, sem autenticação real. Fontes e encaminhamento são montados pelo
-        servidor. Limite de 10 mensagens por minuto por IP, pressupondo uma
-        instância. Payload inválido responde 400, não 422.
+        O navegador envia no máximo a chave de uma persona fictícia da lista do
+        servidor, nunca um ID de cliente. A persona fica presa à conversa. Fontes e
+        encaminhamento são montados pelo servidor. Limites de 10 mensagens por
+        minuto por IP e 100 por dia no serviço, em uma única instância. Payload
+        inválido responde 400, não 422.
       requestBody:
         required: true
         content:
@@ -60,6 +71,12 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "429":
           description: Limite de uso atingido.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Falha inesperada, sem detalhe interno.
           content:
             application/json:
               schema:
@@ -93,6 +110,10 @@ components:
           type: [string, "null"]
           maxLength: 80
           description: Identificador opaco; histórico temporário, não durável.
+        persona:
+          type: [string, "null"]
+          maxLength: 30
+          description: Chave de persona da lista do servidor; padrão é a primeira.
     ChatResponse:
       type: object
       additionalProperties: false
@@ -129,10 +150,37 @@ components:
       properties:
         code:
           type: string
-          enum: [invalid_request, rate_limited, provider_unavailable, data_unavailable]
+          enum: [invalid_request, rate_limited, provider_unavailable, data_unavailable, internal_error]
         message:
           type: string
           maxLength: 300
         traceId:
           type: [string, "null"]
           maxLength: 100
+    ConfigResponse:
+      type: object
+      additionalProperties: false
+      required: [storeName, tagline, assistantName, greeting, notice, maxMessageLength, personas, theme]
+      properties:
+        storeName: { type: string }
+        tagline: { type: string }
+        assistantName: { type: string }
+        greeting: { type: string }
+        notice: { type: string }
+        maxMessageLength: { type: integer }
+        personas:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [key, label, hint, suggestions]
+            properties:
+              key: { type: string }
+              label: { type: string }
+              hint: { type: string }
+              suggestions:
+                type: array
+                items: { type: string }
+        theme:
+          type: object
+          additionalProperties: { type: string }

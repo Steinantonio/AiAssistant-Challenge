@@ -5,7 +5,7 @@ Status: spec **approved** em 29/11/2026; implementação autorizada.
 | ID | Task | Depende de | Prova | Estado |
 | --- | --- | --- | --- | --- |
 | T-003-01 | Aprovar a SPEC-003, a exceção de personas e as dependências | — | OK explícito | concluída |
-| T-003-02 | Atualizar contrato HTTP e constituição | T-003-01 | Lint do OpenAPI | planejada |
+| T-003-02 | Atualizar contrato HTTP e constituição | T-003-01 | Lint do OpenAPI | concluída |
 | T-003-03 | API, sessões e limites | T-003-02 | AC-003-01 a 05 e 10 | planejada |
 | T-003-04 | Página e configuração de identidade | T-003-03 | AC-003-06 a 08; verificação no navegador | planejada |
 | T-003-05 | Revisão de segurança | T-003-04 | Achados tratados | planejada |

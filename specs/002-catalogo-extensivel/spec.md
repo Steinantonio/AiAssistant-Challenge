@@ -88,3 +88,4 @@ fala em "elétricos e acústicos".
 | --- | --- | --- | --- |
 | 2026-11-29 | 1 | Draft | Nível 1 de extensão aprovado para especificação |
 | 2026-11-29 | 1 | Status `approved` | OK explícito |
+| 2026-11-29 | 1 | Implementada; avaliação 23 de 24, com E24 passando | Evidência em `docs/evaluation-report.md` |

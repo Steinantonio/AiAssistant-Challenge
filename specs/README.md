@@ -46,5 +46,5 @@ brief → constitution → spec → contrato/plan → tasks
 | ID | Capacidade | Versão | Status |
 | --- | --- | --- | --- |
 | SPEC-001 | Assistente de atendimento ao cliente | 3 | Approved; obrigatórios implementados, AC-001-09 (extra) pendente |
-| SPEC-002 | Catálogo extensível por dados | 1 | Approved |
+| SPEC-002 | Catálogo extensível por dados | 1 | Implemented |
 | SPEC-003 | Interface web e publicação temporária | 1 | Approved |

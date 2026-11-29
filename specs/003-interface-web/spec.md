@@ -110,6 +110,7 @@ Aprovar a spec aprova essa exceção. A alternativa é um cliente fixo.
 | Risco | Mitigação |
 | --- | --- |
 | Uso do link por terceiros esgota a cota | Limites, teto diário e chave descartável |
+| Contadores em memória zeram quando o serviço reinicia ou dorme | Chave sem faturamento: o pior caso é esgotar a cota |
 | Plano gratuito do provedor pode usar o conteúdo enviado | Só dados fictícios e aviso na página |
 | Serviço dorme após inatividade | Aviso na página e no README |
 | Prazo | Versão `v1-cli` marcada; sem aceite até 01/12 às 12:00, o link não entra na entrega |
