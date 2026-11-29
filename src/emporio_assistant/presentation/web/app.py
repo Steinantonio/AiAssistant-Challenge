@@ -6,10 +6,12 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.exceptions import HTTPException
 
 from ...application.ports import DataUnavailable
 from ..composition import PROJECT_ROOT, Assistant, build_assistants
@@ -97,6 +99,12 @@ def create_app(
     async def invalid_payload(request: Request, error: RequestValidationError) -> JSONResponse:
         return _invalid()
 
+    @app.exception_handler(HTTPException)
+    async def unknown_route(request: Request, error: HTTPException) -> Response:
+        if request.url.path.startswith("/api/"):
+            return _error(error.status_code, "invalid_request", "Rota ou método não disponível.")
+        return await http_exception_handler(request, error)
+
     @app.get("/healthz")
     def health() -> Response:
         if assistants is None:
@@ -151,6 +159,11 @@ def create_app(
                 "handoffRequired": reply.handoff_required,
             }
         )
+
+    @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+    def unknown_api(path: str, request: Request) -> Response:
+        status = 405 if path in ("v1/chat", "v1/config") else 404
+        return _error(status, "invalid_request", "Rota ou método não disponível.")
 
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app

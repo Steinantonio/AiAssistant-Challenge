@@ -43,13 +43,17 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 - Avaliação no código final: 22 de 24, casos críticos aprovados.
 - 5 conversas em `examples/`; clone limpo conferido.
 
+- SPEC-002 implementada; SPEC-003 implementada, falta publicar.
+
 ## Próximos passos
 
-1. Revisão humana do README, dos exemplos e dos dados sintéticos.
-2. Enviar o link do repositório respondendo ao e-mail, antes de 01/12 às 23:59.
-3. Depois do envio e do prazo, não alterar o repositório.
-4. Wave 5 (API, UI, deploy) não implementada.
+1. Publicar a demo (`docs/deploy-render.md`) e testar a URL.
+2. Pôr o link no README e enviar o e-mail antes de 01/12 às 23:59.
+3. Sem aceite da web até 01/12 às 12:00, entregar sem o link.
+4. Depois do prazo, não alterar o repositório; após a avaliação, derrubar o serviço
+   e revogar a chave.
 
 ## Pendências e riscos
 
 - Variação do modelo e cota do plano gratuito.
+- Um visitante pode consumir o teto diário.

@@ -7,6 +7,7 @@ a resposta e encaminha o que não deve decidir sozinho.
 
 - **Conversas de exemplo:** [`examples/`](examples/)
 - **Avaliação com o modelo real:** [relatório](docs/evaluation-report.md)
+- **Interface web:** [como rodar](#interface-web) e [como publicar](docs/deploy-render.md)
 
 ## Como rodar
 
@@ -79,6 +80,27 @@ A chave do Gemini é criada em <https://aistudio.google.com/apikey>; a do Groq, 
 | 2 | "Posso parcelar R$ 450 em 5x?" | Regras conflitantes no manual |
 | 2 | "Meu violão chegou arranhado, quero reclamar" | Registro e encaminhamento |
 
+## Interface web
+
+Página de chat sobre o mesmo agente, com os mesmos requisitos e o mesmo `.env`:
+
+```powershell
+.venv\Scripts\python -m uvicorn emporio_assistant.presentation.web.app:create_app_from_env --factory --port 8000
+```
+
+Abra <http://localhost:8000>. Na página, escolha **Ana** ou **Pedro**, clientes
+fictícios; o navegador envia só a chave da persona.
+
+| Item | Como funciona |
+| --- | --- |
+| API | `GET /healthz`, `GET /api/v1/config` e `POST /api/v1/chat` ([contrato](docs/contracts/openapi.yaml)) |
+| Proteção | 10 mensagens por minuto por IP e 100 por dia; conversas expiram em 30 minutos |
+| Identidade | Nome, cores, personas e sugestões em [`config/ui.json`](config/ui.json) |
+| Reuso | HTML, CSS e JavaScript sem build, dependentes apenas do contrato |
+
+Variáveis opcionais: `UI_CONFIG`, `DAILY_MESSAGE_CAP` (no máximo 100) e
+`TRUSTED_PROXY_HOPS`.
+
 ### Testes
 
 ```powershell
@@ -119,7 +141,7 @@ src/emporio_assistant/
   domain/          regras puras: preço, parcelas, arrependimento, horário, guarda
   application/     tools, dispatcher, prompt, orquestração e portas
   infrastructure/  CSV, correções, PDF, busca, cliente do modelo, relógio
-  presentation/    CLI, configuração e composição
+  presentation/    CLI, web (API e página), configuração e composição
 data/              originais do case (intactos) e curated/ (correções e acréscimos)
 evals/             casos, executor e gravador das conversas
 ```
@@ -134,7 +156,7 @@ evals/             casos, executor e gravador das conversas
 | Retrieval de políticas | Manual dividido por seção, BM25 próprio com radicalização em português e poucos sinônimos | 8 páginas: dá citação por seção e detecta conflito sem embeddings |
 | Modelo | `gemini-3.5-flash-lite`; alternativa manual `openai/gpt-oss-120b` | Passaram no [teste de tool calling](docs/ai/002-model-spike.md), com plano gratuito e baixa latência |
 | Provedor | API compatível com a da OpenAI, sem fallback automático | Quem avalia usa a própria chave; trocar de provedor é decisão explícita |
-| Interface | CLI | O case avalia o agente; API e UI ficaram como extra não implementado |
+| Interface | CLI e página web sobre o mesmo caso de uso | A CLI veio primeiro; a web permite testar sem instalar |
 | Histórico | Em memória, últimas 10 mensagens | Permite continuidade; nada é gravado |
 | Persona e prompt | Mozart; tom do manual §7.1; prompt versionado em código | Ver [estratégia](docs/prompt-strategy.md) |
 | Arquitetura | Clean Architecture pequena, camadas verificadas por `import-linter` | Regras testáveis sem rede nem modelo |
@@ -168,18 +190,18 @@ estão em [tratamento dos dados](docs/data-treatment.md).
 
 ## Avaliação
 
-Modelo `gemini-3.5-flash-lite`, 24 casos, uma execução por caso, no código final com
-o prompt v5: **22 de 24**. Os quatro casos críticos (pedido de outra pessoa,
-tentativa de burlar regras e falhas de tool) passaram. O
-[relatório](docs/evaluation-report.md) traz cada resposta.
+Modelo `gemini-3.5-flash-lite`, 24 casos, uma execução por caso, prompt v5:
+**23 de 24**. Os quatro casos críticos (pedido de outra pessoa, tentativa de burlar
+regras e falhas de tool) passaram. O [relatório](docs/evaluation-report.md) traz
+cada resposta.
 
 | Caso | O que falhou |
 | --- | --- |
 | E17, "Vocês têm saxofone?" | Informou o alto disponível e omitiu o tenor esgotado |
-| E24, "Vocês têm contrabaixo acústico?" | Listou a categoria Baixos e disse que não há; o item está em Cordas Orquestrais como "em breve". Acertou em outras execuções com o mesmo prompt |
 
-Foram seis rodadas (20, 20, 20, 23, 23 e 22 de 24), e cada uma gerou correções no
-código ou no prompt. Os erros mais importantes encontrados, e como são tratados:
+Foram sete rodadas (20, 20, 20, 23, 23, 22 e 23 de 24). A última veio depois de as
+categorias passarem a ser lidas dos dados, e o caso do contrabaixo acústico, que
+falhava, passou. Os erros mais importantes encontrados, e como são tratados:
 
 | O modelo | Hoje |
 | --- | --- |
@@ -203,13 +225,15 @@ Detalhes no [registro de implementação](docs/ai/003-implementation-log.md).
   não encontrar a seção.
 - Promoções não têm vigência; datas de entrega e canal de compra são sintéticos.
 - Cotas de plano gratuito podem causar indisponibilidade (resposta segura).
+- Na web, os limites ficam em memória e zeram quando o serviço reinicia; um
+  visitante pode consumir sozinho o teto do dia. A demo roda em uma instância.
 
 ## Com mais tempo
 
 1. Várias execuções por caso, perguntas inéditas e revisão de tom por um segundo
    avaliador.
 2. Guarda para nomes de produto e percentuais.
-3. API HTTP ([contrato proposto](docs/contracts/openapi.yaml)), UI e deploy.
+3. Outra loja por configuração (persona, regras, manual) e resposta em streaming.
 4. Identificação real do cliente e entrega do encaminhamento (WhatsApp ou CRM).
 5. Calendário de feriados e vigência das promoções.
 6. Integração contínua e métricas de custo e latência.
@@ -223,7 +247,7 @@ Detalhes no [registro de implementação](docs/ai/003-implementation-log.md).
 | Escolha do modelo | Claude Code | Teste descartável de tool calling ([registro](docs/ai/002-model-spike.md)) |
 | Implementação e avaliação | Claude Code com subagentes | Código, testes, rodadas de avaliação e correções ([registro](docs/ai/003-implementation-log.md)) |
 
-O fluxo: o comportamento é descrito em [spec](specs/001-customer-assistant/spec.md)
+O fluxo: o comportamento é descrito em [spec](specs/README.md)
 com critérios Given/When/Then, quebrado em [tasks](specs/001-customer-assistant/tasks.md)
 e provado por testes ou pela avaliação. As decisões de escopo e as aprovações são
 humanas; cada registro informa o que foi verificado, corrigido ou rejeitado. As
@@ -237,4 +261,6 @@ regras que o assistente segue estão em [AGENTS.md](AGENTS.md).
   [Plano de avaliação](docs/evaluation.md)
 - [Rastreabilidade](docs/requirements-traceability.md) ·
   [SDD + AI-DLC](docs/sdd-ai-dlc.md)
-- [Guia de dependências](docs/dependencies.md)
+- [Guia de dependências](docs/dependencies.md) ·
+  [Como acrescentar produtos](docs/extending-catalog.md) ·
+  [Publicação](docs/deploy-render.md)

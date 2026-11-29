@@ -248,3 +248,11 @@ def test_data_failure_at_startup_keeps_the_service_answering_503(root, tmp_path)
     environ = {"LLM_BASE_URL": "https://p.test", "LLM_MODEL": "m", "LLM_API_KEY": "k"}
     client = TestClient(create_app_from_env(tmp_path, environ))
     assert client.get("/healthz").status_code == 503
+
+
+@pytest.mark.parametrize(("method", "path", "status"), [("GET", "/api/v1/chat", 405), ("GET", "/api/x", 404)])
+def test_unknown_api_routes_follow_the_error_format(web, method, path, status):
+    client, _ = web()
+    response = client.request(method, path)
+    assert response.status_code == status
+    assert set(response.json()) == {"code", "message"}

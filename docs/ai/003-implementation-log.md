@@ -58,3 +58,17 @@ encaminhamento inválido), agora cobertos.
   seguinte. Uma execução por caso não mede estabilidade.
 - Os casos foram usados para ajustar o prompt; o resultado não é uma medida sobre
   perguntas inéditas.
+
+## SPEC-002 e SPEC-003
+
+Mesmo fluxo: spec aprovada antes do código, implementação pelo orquestrador e
+revisão por subagente.
+
+- Decisões humanas: nível 1 de extensão, teto de 100 mensagens por dia, personas na
+  web e publicação temporária com chave própria.
+- Avaliação após a SPEC-002: 23 de 24.
+- Página verificada no navegador: conversa real, fontes, troca de persona, celular,
+  temas e tentativa de injeção de HTML exibida como texto.
+- Revisão de segurança: aprovada, sem achado médio ou grave. Corrigidos o formato
+  de erro em rota inexistente e o crescimento da lista de tickets. Mantido o
+  contador de tickets compartilhado, que revela apenas quantos registros houve.

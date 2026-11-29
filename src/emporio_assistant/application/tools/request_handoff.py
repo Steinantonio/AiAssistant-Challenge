@@ -1,6 +1,7 @@
 """Encaminhamento de demonstração: registra um ticket e não notifica ninguém."""
 
 import itertools
+from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -23,7 +24,7 @@ class Ticket:
 class RequestHandoff:
     def __init__(self, orders: OrderRepository) -> None:
         self._orders = orders
-        self.tickets: list[Ticket] = []
+        self.tickets: deque[Ticket] = deque(maxlen=200)  # memória limitada
         self._numbers = itertools.count(1)  # seguro entre requisições simultâneas
 
     def __call__(self, arguments: Mapping[str, Any], context: TurnContext) -> dict[str, Any]:
