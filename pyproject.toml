@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emporio-assistant"
+version = "0.1.0"
+description = "Assistente de atendimento da loja fictícia Empório da Música"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "openai>=1.60",
+  "pypdf>=5.0",
+  "jsonschema>=4.21",
+  "snowballstemmer>=2.2",
+  "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "import-linter>=2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.importlinter]
+root_package = "emporio_assistant"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Dependencias apontam para dentro"
+type = "layers"
+layers = [
+  "emporio_assistant.presentation",
+  "emporio_assistant.infrastructure",
+  "emporio_assistant.application",
+  "emporio_assistant.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Nucleo sem SDK de LLM nem leitura de PDF"
+type = "forbidden"
+source_modules = ["emporio_assistant.domain", "emporio_assistant.application"]
+forbidden_modules = ["openai", "pypdf", "snowballstemmer"]
