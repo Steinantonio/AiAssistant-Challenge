@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0.0-draft",
+  "schema_version": "3.0.0",
   "description": "Provider-neutral allowlist for the internal tool dispatcher. Each input_schema and output_schema uses JSON Schema 2020-12 and is validated on the server.",
   "tools": [
     {

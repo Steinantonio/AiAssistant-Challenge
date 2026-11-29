@@ -37,6 +37,21 @@ anterior concluído e commitado.
 
 Entrega até 01/12 às 20:00, com folga. Nada muda no repositório depois do prazo.
 
+## Plano de execução aprovado (29/11/2026)
+
+- Pacote `src/emporio_assistant/{domain,application,infrastructure,presentation}`,
+  executado com `python -m emporio_assistant`.
+- Ordem: base (21, 35) → domínio (23, 27a) → dados e manual (22, 24) → tools e
+  LLM (25a, 25b, 26) → orquestração e CLI (27, 28) → avaliação e entrega (29–31).
+- BM25 próprio com `snowballstemmer`; `.env` lido por código próprio, com o
+  ambiente do processo tendo prioridade.
+- Evidência da guarda de valores cobre a conversa toda; o modelo recebe as últimas
+  10 mensagens. A reescrita é uma chamada extra sem tools.
+- Mensagem limitada a 2000 caracteres.
+- Rastreio no formato do manual: `BR` + 9 alfanuméricos + `BR`.
+- Poucos subagentes: o orquestrador implementa as tasks pequenas e faz uma revisão
+  independente ao final.
+
 ## Estratégia de testes
 
 - `domain` e `application`: testes sem rede e com modelo falso.

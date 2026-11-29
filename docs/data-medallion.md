@@ -1,6 +1,6 @@
 # Dados — camadas Medallion
 
-**Versão:** 3. **Estado:** modelo proposto para a SPEC-001. As camadas são etapas
+**Versão:** 3. **Estado:** aprovado com a SPEC-001. As camadas são etapas
 lógicas do carregamento, em memória; não há banco nem arquivos intermediários.
 
 ## Bronze — fontes imutáveis

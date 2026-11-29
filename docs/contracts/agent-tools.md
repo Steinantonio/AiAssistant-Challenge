@@ -1,6 +1,6 @@
 # Contrato das ferramentas do agente
 
-**Versão:** 3 (draft)
+**Versão:** 3 (aprovada)
 
 As tools são operações tipadas, determinísticas e allowlisted. O provedor não
 recebe acesso a SQL, Python, filesystem, shell ou rede arbitrária.
@@ -28,6 +28,7 @@ A validação completa sempre acontece no servidor.
 - `only_available` é `false` por padrão, para que uma pergunta sobre produto
   específico encontre também o esgotado ou descontinuado. Ao listar opções para
   compra, o modelo usa `true`.
+- `max_price_brl` e a ordenação usam o preço final (promocional quando houver).
 - Ordenação por preço crescente e depois por ID. `limit` de 1 a 20 (padrão 20).
 - `total_matches` é a contagem antes do limite.
 - `availability`: `discontinued` e `coming_soon` vêm do status; `active` com
@@ -139,8 +140,8 @@ A avaliação injeta essas falhas para conferir a resposta do modelo.
   argumento inválido devolve erro estruturado ao modelo e conta no limite.
 - `sources` é a união, sem repetição, dos `source_ref` retornados no turno.
 - `handoffRequired` é verdadeiro quando `request_handoff` teve sucesso, a guarda
-  de saída substituiu a resposta, o limite foi esgotado ou uma tool devolveu
-  `data_unavailable` ou `internal_error`.
+  de saída substituiu a resposta, o limite foi esgotado, uma tool devolveu
+  `data_unavailable` ou `internal_error` ou o provedor do modelo falhou.
 - Guarda de saída: valores em R$ e códigos de rastreio da resposta precisam
   existir em resultado de tool da conversa, em trecho do manual recuperado ou em
   mensagem da pessoa. Uma reescrita é permitida; depois, resposta segura.

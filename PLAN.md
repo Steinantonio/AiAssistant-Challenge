@@ -23,8 +23,9 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 - Dependências podem ser baixadas do PyPI num `.venv`; cada uma será explicada em
   documento curto, para estudo de Python.
 - Commits publicados com o e-mail pessoal.
-- Implementação orquestrada com subagentes (fluxo `orquestrar`, tamanho G):
-  planejar, aprovar o plano, implementar por task, verificar e revisar.
+- Fluxo `orquestrar`, tamanho G, com poucos subagentes: tasks pequenas feitas
+  diretamente, revisão independente ao final.
+- Falha do provedor sinaliza encaminhamento.
 - Fontes, encaminhamento e guarda de valores no servidor.
 - Provedor por API compatível com a da OpenAI; sem fallback automático.
 - Ajustes da revisão aprovados em 29/11/2026 (`docs/ai/001-review.md`).
@@ -40,7 +41,7 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 
 ## Próximos passos
 
-1. Detalhar o plano de implementação e aprovar.
+1. Executar o plano aprovado em `specs/001-customer-assistant/plan.md`.
 2. Wave 1: estrutura, dependências com documento explicativo, dados tratados.
 3. Waves 2 a 4 conforme `specs/001-customer-assistant/tasks.md`.
 4. Wave 5 somente se sobrar tempo.

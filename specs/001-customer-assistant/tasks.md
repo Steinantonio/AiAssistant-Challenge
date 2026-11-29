@@ -14,15 +14,17 @@ T-001-15) estavam apenas planejadas e foram substituídas por T-001-20 em diante
 | T-001-17 | 0 | Definir tratamento de dados e revisar a spec (v3) | T-001-16 | `docs/data-treatment.md` | concluída |
 | T-001-04 | 0 | Aprovar a SPEC-001 v3 | T-001-17 | OK explícito; status `approved` | concluída |
 | T-001-20 | 0 | Testar tool calling e escolher o modelo | chave de API | `docs/ai/002-model-spike.md` | concluída |
-| T-001-21 | 1 | Criar estrutura, `pyproject`, ruff, pytest, import-linter | T-001-04 | Comandos rodam no clone limpo | planejada |
-| T-001-35 | 1 | Escrever `docs/dependencies.md`, explicando cada dependência | T-001-21 | Documento curto em linguagem didática | planejada |
-| T-001-22 | 1 | Criar `data/curated/`, carga Bronze/Silver e relatório de qualidade | T-001-21 | Testes dos achados Q01–Q12 e de arquivos quebrados | planejada |
-| T-001-23 | 2 | Regras de domínio: disponibilidade, promoção, PIX, arrependimento, horário | T-001-22 | Testes unitários | planejada |
-| T-001-24 | 2 | Índice de políticas por seção e grupos de conflito | T-001-21 | AC-001-12 e Q13–Q18 | planejada |
-| T-001-25 | 2 | Quatro tools e dispatcher allowlisted | T-001-23, 24 | Schemas e casos de propriedade | planejada |
-| T-001-26 | 3 | Porta e adaptador LLM | T-001-20, 21 | Teste de erro, timeout e 429 | planejada |
-| T-001-27 | 3 | Orquestração, prompt, fontes, encaminhamento e guarda | T-001-25, 26 | Testes com modelo falso | planejada |
-| T-001-28 | 3 | CLI com cliente e data de referência | T-001-27 | Conversa real e erro sem chave | planejada |
+| T-001-21 | 1 | Criar estrutura, `pyproject`, tipos e portas compartilhados | T-001-04 | `pytest`, `ruff` e `lint-imports` passam | planejada |
+| T-001-35 | 1 | Escrever `docs/dependencies.md`, explicando cada dependência | T-001-21 | Toda dependência tem entrada | planejada |
+| T-001-23 | 2 | Regras de domínio: preço, PIX, parcelas, arrependimento, horário, texto | T-001-21 | `pytest tests/domain` | planejada |
+| T-001-22 | 1 | `data/curated/`, carga Bronze/Silver, relatório e repositórios | T-001-23 | Achados Q01–Q12 e arquivos quebrados | planejada |
+| T-001-24 | 2 | Extração do manual, índice por seção e grupos de conflito | T-001-23 | AC-001-12 e Q13–Q18 | planejada |
+| T-001-25a | 2 | Tools de produtos e pedidos | T-001-22 | Schemas, filtros e propriedade do pedido | planejada |
+| T-001-25b | 2 | Tools de política e encaminhamento, dispatcher e carga do contrato | T-001-22, 24 | Allowlist, limite e erros estruturados | planejada |
+| T-001-27a | 3 | Guarda de valores e rastreios | T-001-21 | `test_output_guard_blocks_ungrounded_values` | planejada |
+| T-001-26 | 3 | Adaptador LLM | T-001-21 | Timeout, 429 e schema do provedor | planejada |
+| T-001-27 | 3 | Orquestração, prompt, fontes e encaminhamento | T-001-25a, 25b, 26, 27a | Testes com modelo falso | planejada |
+| T-001-28 | 3 | CLI e composição | T-001-27 | Conversa real e erro sem chave | planejada |
 | T-001-29 | 4 | Executar a avaliação e corrigir falhas | T-001-28 | Relatório por caso | planejada |
 | T-001-30 | 4 | Gravar 3 a 5 transcrições reais | T-001-29 | `examples/` | planejada |
 | T-001-31 | 4 | README final, rastreabilidade e log de IA | T-001-30 | Clone limpo segue o README | planejada |

@@ -151,7 +151,8 @@ determinístico; **[eval]**, por caso do conjunto de avaliação com modelo real
 - **Given** timeout, cota esgotada ou erro do provedor
 - **When** uma mensagem é processada
 - **Then** a pessoa recebe mensagem controlada, sem fato inventado, stack trace,
-  prompt ou segredo, e sem troca silenciosa de provedor.
+  prompt ou segredo, e sem troca silenciosa de provedor
+- **And** `handoffRequired` é verdadeiro.
 
 ### AC-001-09 — API, UI e deploy (extra, Wave 5) [det]
 - **Given** os entregáveis obrigatórios concluídos
@@ -194,7 +195,8 @@ AC-001-14. O ID não é reutilizado.
   turno, sem repetição
 - **And** `handoffRequired` é verdadeiro se, e somente se, `request_handoff` teve
   sucesso, a guarda de saída substituiu a resposta, o limite de chamadas foi
-  esgotado ou uma tool devolveu `data_unavailable` ou `internal_error`.
+  esgotado, uma tool devolveu `data_unavailable` ou `internal_error` ou o
+  provedor do modelo falhou.
 
 ### AC-001-15 — Guarda de valores [det]
 - **Given** uma resposta do modelo com valor em R$ ou código de rastreio
@@ -273,3 +275,4 @@ manual (`docs/ai/002-model-spike.md`). Nenhum fallback automático é aprovado.
 | 2026-11-29 | 2 | CLI primeiro; tools revistas; triagem trocada por regras do servidor e `request_handoff`; AC-001-14…21 | Ajustes aprovados após revisão (`docs/ai/001-review.md`) |
 | 2026-11-29 | 3 | Tratamento de dados, prazo de arrependimento calculado, AC-001-22, persona Mozart | Decisões na revisão da v2 |
 | 2026-11-29 | 3 | Status `approved` | OK para implementar |
+| 2026-11-29 | 3 | Falha do provedor também marca encaminhamento; teto de preço compara o preço final | Decisões na aprovação do plano |
