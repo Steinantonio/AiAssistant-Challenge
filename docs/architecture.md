@@ -1,136 +1,108 @@
 # Arquitetura proposta
 
-**Estado:** proposta para a SPEC-001; ainda não aprovada.
+**Versão:** 2. **Estado:** proposta para a SPEC-001; aguardando aprovação.
 
 ## Princípios
 
-- Clean Architecture pequena, visível e testável, sem criar projetos/pacotes
-  artificiais para cada pasta.
-- Dependências apontam para dentro: domínio não conhece framework, provedor,
-  arquivos nem HTTP.
+- Clean Architecture pequena, visível e testável, sem pacotes artificiais.
+- Dependências apontam para dentro: o domínio não conhece framework, provedor,
+  arquivo nem terminal.
 - Contratos e esquemas de tools definem a interface antes da implementação.
-- Dados operacionais são consultados deterministicamente; o LLM interpreta a
-  intenção e redige a resposta, não é a fonte de verdade.
-- Uma implantação monolítica é suficiente para o protótipo.
+- O LLM interpreta a intenção e redige; **fatos, fontes e encaminhamento são do
+  servidor**.
+- A menor solução que atende ao case: um processo, dados em memória.
 
 ## Limites de dependência
 
 ```text
-UI / FastAPI (composition root)
-        ├──> Application ───> Domain
-        └──> Infrastructure ─> Application ports
-                              └> Domain
+presentation (CLI; API e UI como extra)  ── composition root
+        ├──> application ──> domain
+        └──> infrastructure ──> application (ports) ──> domain
 ```
 
 | Camada | Responsabilidade | Exemplos |
 | --- | --- | --- |
-| `domain` | Tipos, regras e resultados independentes de tecnologia | `Product`, `OrderStatus`, `Money`, erros de validação |
-| `application` | Casos de uso, triagem, tool registry e portas | `AnswerCustomer`, `TriageRequest`, `SearchProducts`, `SearchPolicies`, `LookupOrder`, `LLMClient`, repositórios |
-| `infrastructure` | Adaptadores concretos | ingestão CSV/PDF, SQLite, índice de retrieval local, provedor LLM, armazenamento temporário |
-| `presentation` | Limite HTTP e UI | FastAPI, templates HTML/CSS/JS, health check |
+| `domain` | Tipos e regras sem tecnologia | `Product`, `Availability`, `Order`, preço promocional e PIX, horário da loja, guarda de valores |
+| `application` | Casos de uso, tools, orquestração e portas | `AnswerMessage`, `ToolDispatcher`, `SearchProducts`, `SearchPolicies`, `LookupOrder`, `RequestHandoff`, `LLMClient`, `Clock`, repositórios |
+| `infrastructure` | Adaptadores | leitura CSV/PDF, repositórios em memória, índice de políticas, cliente LLM compatível com a API da OpenAI, log |
+| `presentation` | Entrada e saída | CLI; FastAPI e página web na Wave 5 |
 
-Importações no sentido inverso são proibidas. Um teste de arquitetura deve
-verificar essa regra depois de escolhida a ferramenta de lint/import graph.
+Importações no sentido inverso são proibidas e verificadas por teste
+(`import-linter`).
 
 ## Fluxo de uma mensagem
 
-1. Validar comprimento, formato e rate limit no limite HTTP.
-2. Resolver conversa efêmera; o servidor injeta um `DemoCustomerContext` fixo,
-   ligado a um único cliente sintético.
-3. A triagem operacional classifica a solicitação e propõe resposta direta,
-   consulta tabular, busca RAG, esclarecimento, recusa ou encaminhamento.
-4. A aplicação passa ao LLM somente o catálogo fechado de tools; o dispatcher
-   valida nome e argumentos antes de executar handler registrado.
-5. Tools consultam Gold/SQLite por filtros fixos ou recuperam do índice local
-   trechos de texto já pré-processados; nunca recebem SQL/código do modelo.
-6. Cada resultado retorna campos mínimos e referências rastreáveis.
-7. O LLM redige apenas a partir das evidências; políticas ambíguas ou dados
-   insuficientes acionam resposta conservadora/handoff.
-8. A API devolve texto, referências e indicação de encaminhamento; a classe de
-   triagem fica interna e não pontua nem perfila a pessoa.
+1. A CLI recebe a mensagem e valida o tamanho.
+2. A aplicação monta o contexto de servidor: cliente de demonstração (só o
+   primeiro nome vai ao modelo), data/hora de referência, loja aberta ou próximo
+   horário e histórico recente.
+3. O LLM recebe o system prompt, o histórico e somente as quatro tools.
+4. O dispatcher valida nome e argumentos e executa o handler registrado, até 5
+   chamadas e 4 rodadas.
+5. As tools consultam os read models em memória ou o índice de políticas e
+   devolvem campos mínimos com `source_ref`.
+6. O modelo redige a resposta.
+7. Guarda de saída: valores em R$ e rastreios precisam ter origem; uma reescrita
+   é permitida, depois vem a resposta segura.
+8. O servidor monta `reply`, `sources` e `handoffRequired` e a CLI os apresenta.
 
 ## Abordagem do agente
 
-Recomendação: **orquestração limitada com function/tool calling** em vez de
-agente SQL aberto ou loop ReAct sem limite. “Pseudo-MCP” significa somente um
-registry/dispatcher local provider-neutral com schemas JSON e handlers
-allowlisted; não é protocolo MCP nem servidor separado. Tools planejadas:
+**Um único modelo com function calling e loop limitado.** Não há classificador
+antes do modelo: a escolha da tool já é o roteamento, e as decisões de segurança
+ficam em regras determinísticas ao redor dele. Isso troca a triagem
+`low`/`medium`/`high` da versão 1, que duplicava o function calling e não dizia
+como classificaria o texto.
 
-- catálogo determinístico para produto, preço, categoria, estoque e promoções;
-- recuperação RAG de trechos do manual com página/versão de origem;
-- informação fixa da loja com referências;
-- lookup determinístico de pedido sintético, limitado ao contexto criado no
-  servidor e com verificação de propriedade.
+Tools: `search_products`, `search_policy`, `lookup_order`, `request_handoff`
+(ver `contracts/agent-tools.md`).
 
-O LLM pode pedir somente tools autorizadas, com argumentos validados e limite de
-iterações. Respostas sem resultado suficiente levam a pergunta de esclarecimento
-ou encaminhamento humano. Não usar um segundo modelo revisor no MVP: aumenta
-latência, quota e compartilhamento de dados sem requisito demonstrado.
+## Dados e recuperação
 
-### Triagem operacional
+- Dados tabulares: leitura única no startup, validação e read models tipados em
+  memória, atrás de portas. SQLite foi descartado nesta versão: são 65 produtos e
+  20 pedidos, e a porta permite trocar depois.
+- Manual: extraído do PDF uma vez e dividido pelas seções numeradas. Busca
+  lexical (BM25) com normalização para português (minúsculas, sem acento,
+  radicalização simples e mapa curto de sinônimos), coberta por testes de
+  recuperação. Sem embeddings nem banco vetorial.
+- Preço, estoque, promoção e pedido nunca vêm do índice.
 
-Uma política da aplicação usa três classes internas: `low` para resposta
-fundamentada sem consulta adicional, `medium` quando é necessário consultar uma
-tool, e `high` para falta/conflito de evidência, pedido não autorizado ou assunto
-fora do escopo. `high` não significa que o cliente é arriscado: seleciona
-esclarecimento, recusa segura ou handoff. A autorização do `lookup_order` é
-sempre imposta pelo servidor e não pode ser relaxada pelo LLM.
+## Provedor de LLM
 
-### Dados estruturados e RAG
+- Porta `LLMClient` e um adaptador para API compatível com a da OpenAI,
+  configurado por `LLM_BASE_URL`, `LLM_MODEL` e `LLM_API_KEY`. Assim o avaliador
+  usa a própria chave, e trocar de provedor é decisão explícita de configuração.
+- Gemini é o candidato inicial. Modelo, suporte a tool calling pelo endpoint
+  compatível, cotas e condições de uso serão verificados na Wave 0.
+- Timeout e erro transitório permitem uma nova tentativa; `429` não é repetido
+  automaticamente; nunca há fallback para outro provedor.
 
-- SQLite/read models servem consultas exatas em produtos, promoções e pedidos.
-  SQL é código fixo do repositório, nunca produzido pelo modelo.
-- O índice RAG local é construído uma vez por versão dos dados/processo, com
-  política e texto descritivo, metadados de seção/página e referência de origem.
-  Cada pergunta ainda executa retrieval sobre o índice; não reabre nem reextrai
-  os arquivos brutos a cada mensagem.
-- Iniciar com retrieval lexical local e medir recall/citações antes de introduzir
-  embeddings ou serviço vetorial. RAG não é fonte para preço, estoque, promoção
-  nem status de pedido.
+## Extra: API, UI e hospedagem (Wave 5)
 
-## UI e hospedagem
+- FastAPI reutilizando o mesmo caso de uso; página de chat servida pelo mesmo
+  processo; deploy único no Render com `GET /healthz`.
+- Histórico em memória com TTL de 30 minutos; nada é persistido.
+- Rate limit por IP real atrás do proxy; uma instância.
 
-- Uma página de chat leve e responsiva, servida pela mesma aplicação FastAPI;
-  evitar SPA/build separado salvo decisão posterior.
-- A UI explica que cenário, cliente e pedido são sintéticos; não oferece
-  autenticação real nem pede dados pessoais.
-- API e UI em mesma origem no Render; CORS não é necessário no primeiro corte.
-- Serviço único com `GET /healthz`; segredos configurados no painel/ambiente do
-  Render, não em `render.yaml` versionado.
-- Sem filesystem local como persistência durável. Render pode reiniciar ou
-  suspender instâncias; qualquer histórico em memória se perde.
-- A spec presume que o demo é single-instance. Escala/persistência durável exige
-  nova decisão e contrato.
-
-## Falhas e limites do provedor
-
-- Timeout, indisponibilidade ou 429 devem resultar em mensagem segura de
-  indisponibilidade, sem resposta inventada.
-- Uma tentativa limitada pode ser usada em erro transitório; não repetir
-  automaticamente rate limit e não alternar de provedor sem configuração
-  explícita.
-- `LLM_API_KEY` existe apenas no ambiente de execução. Não enviar PII
-  desnecessária ao LLM.
-- A escolha de Gemini depende de confirmar suporte a function calling, cotas
-  atuais, condições de uso e comportamento do modelo escolhido.
-
-## Alternativas não recomendadas
+## Alternativas não adotadas
 
 | Alternativa | Motivo |
 | --- | --- |
-| SQL gerado pelo agente | Maior superfície de risco; queries tipadas e estáticas bastam |
-| Servidor MCP externo | O catálogo/dispatcher interno demonstra tools sem transporte ou serviço extra |
-| Vector DB hospedado | Manual curto e dataset estático; primeiro avaliar índice lexical local e citações |
-| Microserviços | Não pedido; adiciona rede, deploy e falhas distribuídas |
-| SPA separada | UI é simples e poderia duplicar configuração/deploy |
-| Fallback automático entre provedores | Muda política de dados e limites sem decisão visível |
+| Framework de agentes | Quatro tools e um loop limitado são claros em código próprio |
+| SQL gerado pelo modelo | Maior superfície de risco; filtros tipados bastam |
+| Classificador antes do LLM | Duplica o function calling e adiciona falha |
+| Manual inteiro no prompt | Viável pelo tamanho, mas perde citação por seção e o sinal de conflito |
+| Embeddings ou vector DB | Manual de 8 páginas |
+| SQLite | Sem ganho para o volume atual |
+| Servidor MCP externo | O dispatcher interno demonstra tools sem outro serviço |
+| Fallback entre provedores | Muda política de dados e limites sem decisão visível |
 
 ## Critérios de revisão arquitetural
 
-- Domínio e casos de uso importam sem FastAPI ou SDK Gemini.
-- Todas as tools são portas/use cases e possuem implementação determinística.
-- Registry rejeita tool fora da allowlist e valida os argumentos no servidor.
-- Índice RAG é reutilizado entre mensagens e preserva fonte/seção/página.
-- O limite HTTP valida entrada e não contém regra comercial.
-- Provedor e filesystem são injetados na composição da aplicação.
-- Contrato em `docs/contracts/openapi.yaml` continua sendo fonte de verdade.
+- Domínio e casos de uso importam sem SDK de LLM, pypdf ou FastAPI.
+- Todas as tools têm implementação determinística testável sem rede.
+- O dispatcher rejeita nome fora da allowlist e argumento inválido.
+- O índice é construído uma vez e preserva seção, página e versão.
+- Relógio, cliente de demonstração, provedor e filesystem são injetados na
+  composição.
