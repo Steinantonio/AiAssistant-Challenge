@@ -46,3 +46,16 @@ def test_guard_blocks_dates_without_source():
 
 def test_tracking_code_format_follows_the_manual():
     assert tracking_codes("códigos BR4K7M2X9P1BR e BRZZ2100021BR") == {"BR4K7M2X9P1BR", "BRZZ2100021BR"}
+
+
+def test_money_without_symbol_is_checked_but_percentages_are_not():
+    amounts = amounts_in_evidence(RESULT)
+    assert ungrounded_values("No PIX sai por 1.999,00", amounts, set()) == {"1.999,00"}
+    assert ungrounded_values("Sai por 2.089,05, com 5,00% de desconto", amounts, set()) == set()
+
+
+def test_year_and_short_dates_are_checked():
+    dates = dates_in('{"deadline": "2026-03-27"} Semana do Músico: 22/11')
+    assert ungrounded_values("até 27/03/2025", set(), set(), dates) == {"27/03/2025"}
+    assert ungrounded_values("até 5/4/2026", set(), set(), dates) == {"5/4/2026"}
+    assert ungrounded_values("27/3/2026 e 22/11/2026", set(), set(), dates) == set()

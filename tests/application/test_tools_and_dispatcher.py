@@ -107,3 +107,13 @@ def test_handoff_discards_foreign_order():
     )
     handler = tools._handlers["request_handoff"]
     assert handler.tickets[0].order_id is None
+
+
+def test_integral_floats_are_accepted_as_integers():
+    assert run("search_products", {"category": "Violões", "limit": 2.0}).error_code is None
+    assert run("lookup_order", {"order_id": 21.0}).payload["orders"][0]["order_id"] == 21
+
+
+@pytest.mark.parametrize("raw", ['{"max_price_brl": NaN}', '{"max_price_brl": Infinity}'])
+def test_non_json_numbers_are_invalid_arguments(raw):
+    assert dispatcher().call("search_products", raw, context(), 0).error_code == "invalid_arguments"

@@ -150,3 +150,9 @@ def test_later_mention_of_a_real_ticket_is_accepted():
     conversation = Conversation()
     answer(conversation, "quero reclamar")
     assert answer(conversation, "registrou?").failure is None
+
+
+def test_failed_handoff_request_does_not_flag_handoff():
+    invalid = ("request_handoff", {"reason": "reembolso", "summary": "x"})
+    answer, _ = assistant(calls(invalid), say("Pode me contar mais?"))
+    assert answer(Conversation(), "quero ajuda").handoff_required is False

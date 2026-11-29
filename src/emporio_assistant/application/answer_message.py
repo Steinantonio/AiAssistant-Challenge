@@ -45,7 +45,7 @@ class Conversation:
     history: list[ChatMessage] = field(default_factory=list)
     amounts: set[Decimal] = field(default_factory=set)
     tracking: set[str] = field(default_factory=set)
-    dates: set[tuple[int, int]] = field(default_factory=set)
+    dates: set[tuple[int, ...]] = field(default_factory=set)
     handoff_registered: bool = False
 
 

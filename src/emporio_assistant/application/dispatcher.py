@@ -46,6 +46,7 @@ class ToolDispatcher:
         self._handlers = dict(handlers)
         self._inputs = {tool.name: Draft202012Validator(tool.input_schema) for tool in self.tools}
         self._outputs = {tool.name: Draft202012Validator(tool.output_schema) for tool in self.tools}
+        self._schemas = {tool.name: tool.input_schema for tool in self.tools}
         self._max_calls = max_calls
 
     def call(self, name: str, arguments_json: str, context: TurnContext, call_index: int) -> ToolOutcome:
@@ -83,8 +84,8 @@ class ToolDispatcher:
 
     def _parse(self, name: str, arguments_json: str) -> tuple[dict[str, Any], str | None]:
         try:
-            raw = json.loads(arguments_json or "{}")
-        except json.JSONDecodeError:
+            raw = json.loads(arguments_json or "{}", parse_constant=_reject_constant)
+        except ValueError:
             return {}, "Argumentos não são JSON válido."
         if not isinstance(raw, dict):
             return {}, "Argumentos devem ser um objeto."
@@ -94,7 +95,17 @@ class ToolDispatcher:
         if error is not None:
             where = ".".join(str(part) for part in error.path) or "objeto"
             return {}, f"Argumento inválido em '{where}': {error.message}"
+        # O JSON Schema aceita 3.0 como inteiro; o código precisa receber 3.
+        properties = self._schemas[name].get("properties", {})
+        for key, value in arguments.items():
+            if properties.get(key, {}).get("type") == "integer":
+                arguments[key] = int(value)
         return arguments, None
+
+
+def _reject_constant(value: str) -> None:
+    """``NaN`` e ``Infinity`` não são JSON e desligariam filtros."""
+    raise ValueError(value)
 
 
 def _failure(name: str, code: str, message: str | None = None) -> ToolOutcome:

@@ -25,6 +25,9 @@ def test_claims_are_detected(reply):
         "Quer que eu registre a reclamação?",
         "Estes são os seus pedidos registrados.",
         "O pedido foi enviado.",
+        "Seu pedido 21 foi registrado em 16/03 e entregue em 20/03.",
+        "Se quiser, vou encaminhar para a equipe.",
+        "Caso prefira, vou registrar a reclamação.",
     ],
 )
 def test_offers_and_unrelated_words_are_not_claims(reply):

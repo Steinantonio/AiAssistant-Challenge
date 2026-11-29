@@ -213,3 +213,11 @@ def test_policy_correction_mismatch_blocks_loading(data_copy, edit, old, new):
 
     with pytest.raises(DataUnavailable, match="valor original não confere"):
         load_policy_index(data_copy)
+
+
+def test_return_policy_includes_refund_and_freight_conditions(data_dir):
+    result = load_policy_index(data_dir).search("devolver compra online", 3)
+    section = next(p.text for p in result.passages if p.section_id == "4.1")
+    flat = " ".join(section.split())
+    assert "10 dias úteis" in flat and "mesma forma de pagamento" in flat
+    assert "frete de devolução é por conta da loja" in flat

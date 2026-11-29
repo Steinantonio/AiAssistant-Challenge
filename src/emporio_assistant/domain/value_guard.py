@@ -6,7 +6,11 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 _NUMBER = r"\d(?:[\d.,]*\d)?"
-_MONEY = re.compile(rf"R\$\s*({_NUMBER})|({_NUMBER})\s*reais", re.IGNORECASE)
+# Com "R$", com "reais" ou com centavos e sem símbolo (percentuais ficam de fora).
+_MONEY = re.compile(
+    rf"R\$\s*({_NUMBER})|({_NUMBER})\s*reais|(?<![\d.,])(\d{{1,3}}(?:\.\d{{3}})*,\d{{2}})(?![\d%])",
+    re.IGNORECASE,
+)
 _TRACKING = re.compile(r"\bBR[A-Z0-9]{9}BR\b")
 _MONTHS = (
     "janeiro",
@@ -23,9 +27,10 @@ _MONTHS = (
     "dezembro",
 )
 # Dia e mês com dois dígitos, para não confundir com tamanhos de instrumento como 4/4.
-_NUMERIC_DATE = re.compile(r"(?<![\d/])(\d{2})/(\d{2})(?:/\d{4})?(?![\d/])")
+# Sem ano, exige dois dígitos em dia e mês; com ano, um dígito também vale.
+_NUMERIC_DATE = re.compile(r"(?<![\d/])(?:(\d{1,2})/(\d{1,2})/(\d{4})|(\d{2})/(\d{2}))(?![\d/])")
 _WRITTEN_DATE = re.compile(rf"\b(\d{{1,2}})º?\s+de\s+({'|'.join(_MONTHS)})\b", re.IGNORECASE)
-_ISO_DATE = re.compile(r"(?<!\d)\d{4}-(\d{2})-(\d{2})(?!\d)")
+_ISO_DATE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
 
 
 def parse_amount(raw: str) -> Decimal | None:
@@ -41,7 +46,10 @@ def parse_amount(raw: str) -> Decimal | None:
 
 
 def amounts_in_reply(text: str) -> dict[str, Decimal | None]:
-    return {match.group(0): parse_amount(match.group(1) or match.group(2)) for match in _MONEY.finditer(text)}
+    return {
+        match.group(0): parse_amount(match.group(1) or match.group(2) or match.group(3))
+        for match in _MONEY.finditer(text)
+    }
 
 
 def amounts_in_user_text(text: str) -> set[Decimal]:
@@ -70,22 +78,32 @@ def tracking_codes(text: str) -> set[str]:
     return set(_TRACKING.findall(text))
 
 
-def _dates_shown(text: str) -> dict[str, tuple[int, int]]:
-    """Datas escritas em português, como ``27/03`` ou ``27 de março``: texto -> (dia, mês)."""
-    found = {}
+def _dates_shown(text: str) -> dict[str, tuple[int, ...]]:
+    """Datas em português (``27/03``, ``5/4/2026``, ``27 de março``): texto -> (dia, mês[, ano])."""
+    found: dict[str, tuple[int, ...]] = {}
     for match in _NUMERIC_DATE.finditer(text):
-        day, month = int(match.group(1)), int(match.group(2))
+        day, month = int(match.group(1) or match.group(4)), int(match.group(2) or match.group(5))
         if 1 <= day <= 31 and 1 <= month <= 12:
-            found[match.group(0)] = (day, month)
+            year = match.group(3)
+            found[match.group(0)] = (day, month, int(year)) if year else (day, month)
     for match in _WRITTEN_DATE.finditer(text):
         found[match.group(0)] = (int(match.group(1)), _MONTHS.index(match.group(2).lower()) + 1)
     return found
 
 
-def dates_in(text: str) -> set[tuple[int, int]]:
-    """Datas de uma evidência: no formato ISO das tools ou escritas em português."""
-    iso = {(int(day), int(month)) for month, day in _ISO_DATE.findall(text)}
-    return iso | set(_dates_shown(text).values())
+def dates_in(text: str) -> set[tuple[int, ...]]:
+    """Datas de uma evidência: cada uma com e, quando houver, sem o ano."""
+    full = {(int(day), int(month), int(year)) for year, month, day in _ISO_DATE.findall(text)}
+    shown = set(_dates_shown(text).values())
+    return full | shown | {date[:2] for date in full | shown}
+
+
+def _date_is_known(date: tuple[int, ...], evidence: frozenset | set) -> bool:
+    if date in evidence:
+        return True
+    # Ano só é aceito sem conferência quando a evidência não informa ano para esse dia.
+    has_year = any(len(known) == 3 and known[:2] == date[:2] for known in evidence)
+    return len(date) == 3 and date[:2] in evidence and not has_year
 
 
 def ungrounded_values(
@@ -93,5 +111,5 @@ def ungrounded_values(
 ) -> set[str]:
     """Trechos da resposta sem origem em tool, manual, contexto ou mensagem da pessoa."""
     unknown = {shown for shown, amount in amounts_in_reply(reply).items() if amount not in amounts}
-    unknown |= {shown for shown, date in _dates_shown(reply).items() if date not in dates}
+    unknown |= {shown for shown, date in _dates_shown(reply).items() if not _date_is_known(date, dates)}
     return unknown | (tracking_codes(reply) - codes)

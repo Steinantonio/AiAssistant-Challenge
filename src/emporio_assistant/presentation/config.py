@@ -53,15 +53,20 @@ def load_settings(
             "Copie .env.example para .env e preencha esses campos."
         )
     try:
-        return Settings(
+        settings = Settings(
             base_url=values["LLM_BASE_URL"],
             api_key=values["LLM_API_KEY"],
             model=values["LLM_MODEL"],
             timeout_seconds=float(values.get("LLM_TIMEOUT_SECONDS") or 20),
             max_retries=int(values.get("LLM_MAX_RETRIES") or 1),
-            customer_id=customer_id or int(values.get("DEMO_CUSTOMER_ID") or DEFAULT_CUSTOMER_ID),
+            customer_id=customer_id
+            if customer_id is not None
+            else int(values.get("DEMO_CUSTOMER_ID") or DEFAULT_CUSTOMER_ID),
             reference_datetime=reference_datetime or values.get("REFERENCE_DATETIME") or None,
         )
+        if settings.timeout_seconds <= 0 or settings.max_retries < 0:
+            raise ValueError
+        return settings
     except ValueError:
         raise ConfigError(
             "Valor inválido em LLM_TIMEOUT_SECONDS, LLM_MAX_RETRIES ou DEMO_CUSTOMER_ID."
