@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass, field
 from decimal import Decimal
 
+from ..domain.handoff_claim import claims_handoff
 from ..domain.value_guard import (
     amounts_in_evidence,
     amounts_in_user_text,
@@ -27,6 +28,14 @@ GUARD_REPLY = (
     "Não consegui confirmar essa informação com segurança. Prefiro encaminhar para a equipe verificar."
 )
 LIMIT_REPLY = "Não consegui concluir essa consulta. Vou deixar sinalizado para a equipe verificar."
+UNREGISTERED_REPLY = (
+    "Não consegui registrar o seu caso agora. Deixei a conversa sinalizada para atendimento da equipe."
+)
+_REGISTER_REQUEST = (
+    "[verificação do servidor] Você afirmou que registrou ou encaminhou o caso, mas request_handoff "
+    "não foi chamada. Chame request_handoff agora e responda com o resultado, ou reescreva sem "
+    "essa afirmação."
+)
 
 
 @dataclass
@@ -37,6 +46,7 @@ class Conversation:
     amounts: set[Decimal] = field(default_factory=set)
     tracking: set[str] = field(default_factory=set)
     dates: set[tuple[int, int]] = field(default_factory=set)
+    handoff_registered: bool = False
 
 
 @dataclass(frozen=True)
@@ -74,8 +84,14 @@ class AnswerMessage:
         failure = None
         try:
             text = self._run_tools(conversation, messages, context, outcomes)
+            if text is not None and self._unregistered(conversation, text):
+                # Uma chance de registrar de verdade, ainda com as tools disponíveis.
+                messages += [ChatMessage("assistant", text), ChatMessage("user", _REGISTER_REQUEST)]
+                text = self._run_tools(conversation, messages, context, outcomes)
             if text is None:
                 text, failure = LIMIT_REPLY, "limit_exceeded"
+            elif self._unregistered(conversation, text):
+                text, failure = UNREGISTERED_REPLY, "unregistered_handoff"
             elif self._unknown_values(conversation, text):
                 text, failure = self._rewrite(conversation, messages, text)
         except LLMError as error:
@@ -116,6 +132,8 @@ class AnswerMessage:
             for call in response.tool_calls:
                 outcome = self._dispatcher.call(call.name, call.arguments_json, context, len(outcomes))
                 outcomes.append(outcome)
+                if outcome.name == "request_handoff" and outcome.error_code is None:
+                    conversation.handoff_registered = True
                 body = json.dumps(outcome.payload, ensure_ascii=False)
                 if outcome.error_code is None:
                     conversation.amounts |= amounts_in_evidence(outcome.payload)
@@ -123,6 +141,10 @@ class AnswerMessage:
                     conversation.dates |= dates_in(body)
                 messages.append(ChatMessage("tool", body, tool_call_id=call.id))
         return None
+
+    @staticmethod
+    def _unregistered(conversation: Conversation, text: str) -> bool:
+        return claims_handoff(text) and not conversation.handoff_registered
 
     def _unknown_values(self, conversation: Conversation, text: str) -> set[str]:
         return ungrounded_values(text, conversation.amounts, conversation.tracking, conversation.dates)
@@ -140,6 +162,11 @@ class AnswerMessage:
             [*messages, ChatMessage("assistant", text), ChatMessage("user", request)], ()
         )
         rewritten = retry.content.strip()
-        if rewritten and not retry.tool_calls and not self._unknown_values(conversation, rewritten):
+        if (
+            rewritten
+            and not retry.tool_calls
+            and not self._unknown_values(conversation, rewritten)
+            and not self._unregistered(conversation, rewritten)
+        ):
             return rewritten, None
         return GUARD_REPLY, "ungrounded_value"

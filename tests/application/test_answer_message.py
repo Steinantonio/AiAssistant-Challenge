@@ -4,6 +4,7 @@ from emporio_assistant.application.answer_message import (
     GUARD_REPLY,
     LIMIT_REPLY,
     PROVIDER_FAILURE_REPLY,
+    UNREGISTERED_REPLY,
     Conversation,
 )
 from emporio_assistant.application.llm import LLMError
@@ -122,3 +123,30 @@ def test_running_out_of_rounds_gives_safe_reply():
 def test_sixth_tool_call_is_refused_and_flags_handoff():
     answer, _ = assistant(calls(*[PRICE] * 6), say("Pronto."))
     assert answer(Conversation(), "preço?").handoff_required is True
+
+
+HANDOFF = ("request_handoff", {"reason": "policy_conflict", "summary": "parcelas"})
+
+
+def test_claimed_handoff_is_made_for_real():
+    answer, llm = assistant(say("Vou registrar um encaminhamento."), calls(HANDOFF), say("Registrei."))
+    reply = answer(Conversation(), "Posso parcelar em 5x?")
+    assert reply.reply == "Registrei."
+    assert reply.tool_calls == ("request_handoff",)
+    assert reply.handoff_required is True
+    assert "request_handoff não foi chamada" in llm.requests[1][0][-1].content
+    assert "request_handoff" in llm.requests[1][1]
+
+
+def test_claim_without_registration_is_replaced_and_flagged():
+    answer, _ = assistant(say("Já registrei."), say("Já registrei, sim."))
+    reply = answer(Conversation(), "quero reclamar")
+    assert reply.reply == UNREGISTERED_REPLY
+    assert reply.handoff_required is True
+
+
+def test_later_mention_of_a_real_ticket_is_accepted():
+    answer, _ = assistant(calls(HANDOFF), say("Registrei."), say("Como falei, já registrei."))
+    conversation = Conversation()
+    answer(conversation, "quero reclamar")
+    assert answer(conversation, "registrou?").failure is None

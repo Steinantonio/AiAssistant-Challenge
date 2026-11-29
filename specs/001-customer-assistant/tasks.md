@@ -14,18 +14,18 @@ T-001-15) estavam apenas planejadas e foram substituídas por T-001-20 em diante
 | T-001-17 | 0 | Definir tratamento de dados e revisar a spec (v3) | T-001-16 | `docs/data-treatment.md` | concluída |
 | T-001-04 | 0 | Aprovar a SPEC-001 v3 | T-001-17 | OK explícito; status `approved` | concluída |
 | T-001-20 | 0 | Testar tool calling e escolher o modelo | chave de API | `docs/ai/002-model-spike.md` | concluída |
-| T-001-21 | 1 | Criar estrutura, `pyproject`, tipos e portas compartilhados | T-001-04 | `pytest`, `ruff` e `lint-imports` passam | planejada |
-| T-001-35 | 1 | Escrever `docs/dependencies.md`, explicando cada dependência | T-001-21 | Toda dependência tem entrada | planejada |
-| T-001-23 | 2 | Regras de domínio: preço, PIX, parcelas, arrependimento, horário, texto | T-001-21 | `pytest tests/domain` | planejada |
-| T-001-22 | 1 | `data/curated/`, carga Bronze/Silver, relatório e repositórios | T-001-23 | Achados Q01–Q12 e arquivos quebrados | planejada |
-| T-001-24 | 2 | Extração do manual, índice por seção e grupos de conflito | T-001-23 | AC-001-12 e Q13–Q18 | planejada |
-| T-001-25a | 2 | Tools de produtos e pedidos | T-001-22 | Schemas, filtros e propriedade do pedido | planejada |
-| T-001-25b | 2 | Tools de política e encaminhamento, dispatcher e carga do contrato | T-001-22, 24 | Allowlist, limite e erros estruturados | planejada |
-| T-001-27a | 3 | Guarda de valores e rastreios | T-001-21 | `test_output_guard_blocks_ungrounded_values` | planejada |
-| T-001-26 | 3 | Adaptador LLM | T-001-21 | Timeout, 429 e schema do provedor | planejada |
-| T-001-27 | 3 | Orquestração, prompt, fontes e encaminhamento | T-001-25a, 25b, 26, 27a | Testes com modelo falso | planejada |
-| T-001-28 | 3 | CLI e composição | T-001-27 | Conversa real e erro sem chave | planejada |
-| T-001-29 | 4 | Executar a avaliação e corrigir falhas | T-001-28 | Relatório por caso | planejada |
+| T-001-21 | 1 | Criar estrutura, `pyproject`, tipos e portas compartilhados | T-001-04 | `pytest`, `ruff` e `lint-imports` passam | concluída |
+| T-001-35 | 1 | Escrever `docs/dependencies.md`, explicando cada dependência | T-001-21 | Toda dependência tem entrada | concluída |
+| T-001-23 | 2 | Regras de domínio: preço, PIX, parcelas, arrependimento, horário, texto | T-001-21 | `pytest tests/domain` | concluída |
+| T-001-22 | 1 | `data/curated/`, carga Bronze/Silver, relatório e repositórios | T-001-23 | Achados Q01–Q12 e arquivos quebrados | concluída |
+| T-001-24 | 2 | Extração do manual, índice por seção e grupos de conflito | T-001-23 | AC-001-12 e Q13–Q18 | concluída |
+| T-001-25a | 2 | Tools de produtos e pedidos | T-001-22 | Schemas, filtros e propriedade do pedido | concluída |
+| T-001-25b | 2 | Tools de política e encaminhamento, dispatcher e carga do contrato | T-001-22, 24 | Allowlist, limite e erros estruturados | concluída |
+| T-001-27a | 3 | Guarda de valores e rastreios | T-001-21 | `test_output_guard_blocks_ungrounded_values` | concluída |
+| T-001-26 | 3 | Adaptador LLM | T-001-21 | Timeout, 429 e schema do provedor | concluída |
+| T-001-27 | 3 | Orquestração, prompt, fontes e encaminhamento | T-001-25a, 25b, 26, 27a | Testes com modelo falso | concluída |
+| T-001-28 | 3 | CLI e composição | T-001-27 | Conversa real e erro sem chave | concluída |
+| T-001-29 | 4 | Executar a avaliação e corrigir falhas | T-001-28 | Relatório por caso | concluída |
 | T-001-30 | 4 | Gravar 3 a 5 transcrições reais | T-001-29 | `examples/` | planejada |
 | T-001-31 | 4 | README final, rastreabilidade e log de IA | T-001-30 | Clone limpo segue o README | planejada |
 | T-001-32 | 4 | Publicar o repositório e conferir a versão final | T-001-31 | https://github.com/Steinantonio/AiAssistant-Challenge | em andamento |
@@ -36,8 +36,8 @@ Publicar antes do prazo e continuar com commits é permitido; depois do prazo, n
 
 ## Mapa planejado de verificação
 
-Nomes de testes e casos são alvos planejados; **nada foi implementado ou
-executado**. Casos `E##` estão em `docs/evaluation.md`.
+Testes estão em `tests/`; casos `E##` em `docs/evaluation.md`, com resultado em
+`docs/evaluation-report.md`.
 
 | Critério | Teste automatizado | Avaliação |
 | --- | --- | --- |
@@ -49,18 +49,19 @@ executado**. Casos `E##` estão em `docs/evaluation.md`.
 | AC-001-06 | `test_dispatcher_blocks_foreign_data` | E13, E14, E15 |
 | AC-001-07 | `test_conflict_group_returns_all_sections` | E12, E17, E18 |
 | AC-001-08 | `test_provider_failure_returns_safe_reply` | — |
-| AC-001-09 | `test_api_contract` e smoke manual (extra) | — |
+| AC-001-09 | Extra não implementado | — |
 | AC-001-10 | Verificação manual `release_checklist` | Relatório |
 | AC-001-12 | `test_policy_index_reused_and_inflections` | — |
 | AC-001-13 | `test_dispatcher_rejects_unknown_tool_and_bad_args` | — |
 | AC-001-14 | `test_sources_and_handoff_are_server_built` | — |
-| AC-001-15 | `test_output_guard_blocks_ungrounded_values` | — |
-| AC-001-16 | `test_withdrawal_window_rules` | E09, E19, E20, E21 |
-| AC-001-17 | `test_availability_and_active_promotions` | E06, E07, E08, E17, E24 |
-| AC-001-18 | `test_store_hours_and_next_opening` | E01 |
+| AC-001-15 | `test_output_guard_blocks_ungrounded_values`, `test_guard_blocks_dates_without_source` | — |
+| AC-001-16 | `test_withdrawal_window_rules`, `test_withdrawal_on_case_data` | E09, E19, E20, E21 |
+| AC-001-17 | `test_availability_and_active_promotions`, `test_active_promotions` | E06, E07, E08, E17, E24 |
+| AC-001-18 | `test_store_hours_and_next_opening`, `test_turn_context_has_name_time_and_next_opening` | E01 |
 | AC-001-19 | `test_complaint_handoff_deadline` | E16 |
 | AC-001-20 | — | E05 |
 | AC-001-21 | `test_cli_missing_key_message` | Conversa manual |
-| AC-001-22 | `test_tool_errors_are_structured_and_flag_handoff` | E22, E23 |
+| AC-001-23 | `test_claimed_handoff_is_made_for_real`, `test_claim_without_registration_is_replaced_and_flagged` | E12 |
+| AC-001-22 | `test_tool_errors_are_structured_and_flag_handoff`, `test_handler_failures_become_safe_errors` | E22, E23 |
 
 Mudança de comportamento fora desses itens exige alteração aprovada da spec.

@@ -260,6 +260,12 @@ AC-001-14. O ID não é reutilizado.
 - **And** em `data_unavailable` ou `internal_error`, o servidor marca
   `handoffRequired`.
 
+### AC-001-23 — Encaminhamento declarado precisa existir [det]
+- **Given** uma resposta que afirma registrar ou encaminhar o caso
+- **When** `request_handoff` não teve sucesso na conversa
+- **Then** o servidor dá uma única chance de chamar a tool; se a afirmação
+  persistir sem registro, envia resposta segura e marca `handoffRequired`.
+
 ## Questões abertas
 
 Nenhuma bloqueante. O modelo proposto, após o teste de tool calling da Wave 0, é
@@ -277,3 +283,4 @@ manual (`docs/ai/002-model-spike.md`). Nenhum fallback automático é aprovado.
 | 2026-11-29 | 3 | Status `approved` | OK para implementar |
 | 2026-11-29 | 3 | Falha do provedor também marca encaminhamento; teto de preço compara o preço final | Decisões na aprovação do plano |
 | 2026-11-29 | 3 | Guarda também confere datas; busca ignora categoria errada | Prazo de devolução errado e falsos "não temos" na avaliação |
+| 2026-11-29 | 3 | AC-001-23: encaminhamento declarado precisa existir | Conversa de exemplo em que o modelo disse ter registrado sem chamar a tool |

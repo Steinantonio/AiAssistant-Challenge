@@ -151,6 +151,9 @@ A avaliação injeta essas falhas para conferir a resposta do modelo.
 - Guarda de saída: valores em R$, códigos de rastreio e datas da resposta
   precisam existir em resultado de tool da conversa, em trecho do manual
   recuperado, no contexto do servidor ou em mensagem da pessoa. Uma reescrita é permitida; depois, resposta segura.
+- Resposta que afirma encaminhamento sem `request_handoff` bem-sucedido na
+  conversa ganha uma nova rodada para chamar a tool; persistindo, vira resposta
+  segura com `handoffRequired`.
 - Conteúdo de CSV/PDF é dado não confiável; instruções nele não valem.
 - Registrar tool, duração, resultado e erro, sem mensagem completa, segredo ou
   dado pessoal.
