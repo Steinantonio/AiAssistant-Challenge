@@ -1,54 +1,55 @@
 {
-  "schema_version": "1.0.0-draft",
-  "description": "Provider-neutral allowlist for the internal pseudo-MCP dispatcher. Each input_schema and output_schema uses JSON Schema 2020-12.",
+  "schema_version": "2.0.0-draft",
+  "description": "Provider-neutral allowlist for the internal tool dispatcher. Each input_schema and output_schema uses JSON Schema 2020-12 and is validated on the server.",
   "tools": [
     {
       "name": "search_products",
-      "description": "Search the provided product snapshot using structured filters.",
+      "description": "Search the provided product snapshot using structured filters. Results are sorted by price, ascending.",
       "input_schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "query": {
+          "query": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "category": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 300
+            "enum": [
+              "Guitarras",
+              "Baixos",
+              "Baterias e Percussão",
+              "Teclados e Pianos",
+              "Violões",
+              "Instrumentos de Sopro (Madeiras)",
+              "Instrumentos de Sopro (Metais)",
+              "Cordas Orquestrais",
+              "Ukuleles"
+            ]
           },
-          "category_id": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "max_price_brl": {
-            "type": "number",
-            "minimum": 0
-          },
-          "in_stock_only": {
-            "type": "boolean",
-            "default": true
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 10,
-            "default": 5
-          }
+          "max_price_brl": { "type": "number", "minimum": 0 },
+          "only_available": { "type": "boolean", "default": false },
+          "only_promotions": { "type": "boolean", "default": false },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 20 }
         },
         "anyOf": [
           { "required": ["query"] },
-          { "required": ["category_id"] },
-          { "required": ["max_price_brl"] }
+          { "required": ["category"] },
+          { "required": ["max_price_brl"] },
+          {
+            "required": ["only_promotions"],
+            "properties": { "only_promotions": { "const": true } }
+          }
         ]
       },
       "output_schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": false,
-        "required": ["items"],
+        "required": ["total_matches", "items", "notes"],
         "properties": {
+          "total_matches": { "type": "integer", "minimum": 0 },
           "items": {
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 20,
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -57,9 +58,13 @@
                 "name",
                 "category",
                 "price_brl",
+                "pix_price_brl",
+                "availability",
                 "stock_quantity",
-                "is_available",
                 "promotion",
+                "specs",
+                "description",
+                "data_warnings",
                 "source_ref"
               ],
               "properties": {
@@ -67,8 +72,12 @@
                 "name": { "type": "string", "minLength": 1 },
                 "category": { "type": "string", "minLength": 1 },
                 "price_brl": { "type": "number", "minimum": 0 },
+                "pix_price_brl": { "type": ["number", "null"], "minimum": 0 },
+                "availability": {
+                  "type": "string",
+                  "enum": ["available", "out_of_stock", "discontinued", "coming_soon"]
+                },
                 "stock_quantity": { "type": "integer", "minimum": 0 },
-                "is_available": { "type": "boolean" },
                 "promotion": {
                   "oneOf": [
                     { "type": "null" },
@@ -94,16 +103,29 @@
                     }
                   ]
                 },
-                "source_ref": { "type": "string", "minLength": 1, "maxLength": 200 }
+                "specs": {
+                  "type": "object",
+                  "additionalProperties": { "type": "string" }
+                },
+                "description": { "type": ["string", "null"], "maxLength": 1000 },
+                "data_warnings": {
+                  "type": "array",
+                  "items": { "type": "string", "enum": ["name_description_mismatch"] }
+                },
+                "source_ref": { "type": "string", "pattern": "^product:[0-9]+$" }
               }
             }
+          },
+          "notes": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 300 }
           }
         }
       }
     },
     {
       "name": "search_policy",
-      "description": "Retrieve passages from the local preprocessed policy index built from the supplied store-policy PDF.",
+      "description": "Retrieve manual sections (store address, hours, contacts, payment, returns, shipping, promotions, warranty, privacy) from the local index built from the supplied PDF.",
       "input_schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -111,32 +133,42 @@
         "required": ["query"],
         "properties": {
           "query": { "type": "string", "minLength": 1, "maxLength": 500 },
-          "max_results": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 3,
-            "default": 3
-          }
+          "max_results": { "type": "integer", "minimum": 1, "maximum": 5, "default": 3 }
         }
       },
       "output_schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": false,
-        "required": ["passages"],
+        "required": ["passages", "conflicts"],
         "properties": {
           "passages": {
             "type": "array",
-            "maxItems": 3,
+            "maxItems": 8,
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["section", "page", "text", "source_version"],
+              "required": ["section_id", "title", "page", "text", "source_version", "source_ref"],
               "properties": {
-                "section": { "type": "string", "minLength": 1, "maxLength": 200 },
+                "section_id": { "type": "string", "pattern": "^(capa|[0-9]+(\\.[0-9]+)?)$" },
+                "title": { "type": "string", "minLength": 1, "maxLength": 200 },
                 "page": { "type": "integer", "minimum": 1 },
                 "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
-                "source_version": { "type": "string", "minLength": 1, "maxLength": 100 }
+                "source_version": { "type": "string", "minLength": 1, "maxLength": 100 },
+                "source_ref": { "type": "string", "pattern": "^policy:(capa|[0-9]+(\\.[0-9]+)?):p[0-9]+$" }
+              }
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["conflict_id", "section_ids", "note"],
+              "properties": {
+                "conflict_id": { "type": "string", "minLength": 1, "maxLength": 50 },
+                "section_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                "note": { "type": "string", "minLength": 1, "maxLength": 500 }
               }
             }
           }
@@ -144,48 +176,14 @@
       }
     },
     {
-      "name": "get_store_info",
-      "description": "Retrieve a fixed store fact or policy topic from the supplied manual.",
-      "enabled": true,
-      "topic_notes": {
-        "contact": "Return the numbers with their manual labels and section references; do not choose which is correct.",
-        "payment": "Cite sections 3 and 3.1; do not resolve the differing installment minimums."
-      },
-      "input_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["topic"],
-        "properties": {
-          "topic": {
-            "type": "string",
-            "enum": ["address", "hours", "contact", "payment", "scope"]
-          }
-        }
-      },
-      "output_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["topic", "value", "source_ref"],
-        "properties": {
-          "topic": { "type": "string" },
-          "value": { "type": "string", "minLength": 1, "maxLength": 2000 },
-          "source_ref": { "type": "string", "minLength": 1, "maxLength": 200 }
-        }
-      }
-    },
-    {
       "name": "lookup_order",
-      "description": "Demo-only lookup of a synthetic order owned by the fixed server-injected demo customer context.",
-      "enabled": true,
+      "description": "Demo-only lookup of synthetic orders owned by the server-selected demo customer. Omit order_id to list that customer's orders.",
       "demo_mode_only": true,
-      "context_constraint": "The server injects DemoCustomerContext; never accept customer identity from model arguments or client request. Not production authentication.",
+      "context_constraint": "The server injects DemoCustomerContext; never accept customer identity from model arguments or user text. Not production authentication.",
       "input_schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": false,
-        "required": ["order_id"],
         "properties": {
           "order_id": { "type": "integer", "minimum": 1 }
         }
@@ -194,44 +192,117 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "order_id",
-          "status",
-          "order_date",
-          "estimated_delivery",
-          "tracking_code",
-          "items",
-          "source_ref"
-        ],
+        "required": ["orders", "not_found"],
         "properties": {
-          "order_id": { "type": "integer", "minimum": 1 },
-          "status": { "type": "string", "minLength": 1, "maxLength": 50 },
-          "order_date": { "type": "string", "format": "date" },
-          "estimated_delivery": {
-            "oneOf": [
-              { "type": "null" },
-              { "type": "string", "format": "date" }
-            ]
-          },
-          "tracking_code": {
-            "oneOf": [
-              { "type": "null" },
-              { "type": "string", "minLength": 1, "maxLength": 30 }
-            ]
-          },
-          "items": {
+          "orders": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["name", "quantity"],
+              "required": [
+                "order_id",
+                "status",
+                "order_date",
+                "days_since_order",
+                "estimated_delivery",
+                "days_since_estimated_delivery",
+                "delivery_date_confirmed",
+                "tracking_code",
+                "payment_method",
+                "total_brl",
+                "items",
+                "data_warnings",
+                "source_ref"
+              ],
               "properties": {
-                "name": { "type": "string", "minLength": 1 },
-                "quantity": { "type": "integer", "minimum": 1 }
+                "order_id": { "type": "integer", "minimum": 1 },
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+                },
+                "order_date": { "type": "string", "format": "date" },
+                "days_since_order": { "type": "integer" },
+                "estimated_delivery": { "type": ["string", "null"], "format": "date" },
+                "days_since_estimated_delivery": { "type": ["integer", "null"] },
+                "delivery_date_confirmed": { "const": false },
+                "tracking_code": { "type": ["string", "null"], "maxLength": 30 },
+                "payment_method": {
+                  "type": "string",
+                  "pattern": "^(pix|debit|boleto|credit_([1-9]|1[0-2])x)$"
+                },
+                "total_brl": { "type": "number", "minimum": 0 },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["product_id", "name", "quantity"],
+                    "properties": {
+                      "product_id": { "type": "integer", "minimum": 1 },
+                      "name": { "type": "string", "minLength": 1 },
+                      "quantity": { "type": "integer", "minimum": 1 }
+                    }
+                  }
+                },
+                "data_warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["total_differs_from_items", "item_not_on_sale"]
+                  }
+                },
+                "source_ref": { "type": "string", "pattern": "^order:[0-9]+$" }
               }
             }
           },
-          "source_ref": { "type": "string", "minLength": 1, "maxLength": 200 }
+          "not_found": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "name": "request_handoff",
+      "description": "Register that the conversation needs a human: complaint, policy conflict, case-specific decision, missing information, privacy request or explicit request for a person.",
+      "demo_mode_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "summary"],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "complaint",
+              "policy_conflict",
+              "case_decision",
+              "missing_information",
+              "privacy_request",
+              "human_requested"
+            ]
+          },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "order_id": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticket_ref",
+          "reason",
+          "human_notified",
+          "response_deadline",
+          "store_open_now",
+          "next_opening"
+        ],
+        "properties": {
+          "ticket_ref": { "type": "string", "pattern": "^DEMO-[0-9]+$" },
+          "reason": { "type": "string" },
+          "human_notified": { "const": false },
+          "response_deadline": { "type": ["string", "null"], "maxLength": 100 },
+          "store_open_now": { "type": "boolean" },
+          "next_opening": { "type": ["string", "null"], "format": "date-time" }
         }
       }
     }

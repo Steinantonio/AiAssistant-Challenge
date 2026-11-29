@@ -1,11 +1,12 @@
 openapi: 3.1.0
 info:
   title: Empório da Música Assistant API
-  version: 1.0.0-draft
+  version: 2.0.0-draft
   description: >
-    Contrato proposto para o protótipo do case. O serviço consulta fixtures
-    estáticas e um índice RAG local pré-processado; não fornece integração
-    operacional em tempo real. O agente usa tools allowlisted (pseudo-MCP local).
+    Contrato do extra opcional (Wave 5); a interface principal do protótipo é a
+    CLI. O serviço consulta fixtures estáticas e um índice local de políticas;
+    não fornece integração operacional em tempo real. O agente usa tools
+    allowlisted.
 servers:
   - url: /
 paths:
@@ -34,10 +35,10 @@ paths:
       security: []
       description: >
         O cliente não pode declarar identidade. O modo demo usa somente dados
-        sintéticos e contexto de pedido fixo criado no servidor, sem autenticação
-        real. A classificação interna roteia a solicitação, mas não pontua o cliente.
-        Limite aprovado pelo operador: 10 mensagens por minuto por IP; a
-        implementação inicial pressupõe uma instância.
+        sintéticos e um cliente de demonstração definido na configuração do
+        servidor, sem autenticação real. Fontes e encaminhamento são montados pelo
+        servidor. Limite de 10 mensagens por minuto por IP, pressupondo uma
+        instância. Payload inválido responde 400, não 422.
       requestBody:
         required: true
         content:
@@ -117,7 +118,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [product, order, policy, store]
+          enum: [product, order, policy]
         reference:
           type: string
           maxLength: 200

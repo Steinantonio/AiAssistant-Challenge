@@ -1,104 +1,116 @@
 # Contrato das ferramentas do agente
 
+**Versão:** 2 (draft)
+
 As tools são operações tipadas, determinísticas e allowlisted. O provedor não
 recebe acesso a SQL, Python, filesystem, shell ou rede arbitrária.
 `agent-tools.schema.json` é o catálogo machine-readable de entradas e saídas;
-este documento explica semântica e regras de execução. O adaptador converte o
-contrato para o formato exigido pelo provedor.
+este documento explica a semântica. "Pseudo-MCP" é só o apelido do
+registry/dispatcher interno: não implementa o protocolo MCP nem sobe servidor.
 
-Neste projeto, **pseudo-MCP** é o registry/dispatcher interno de tools e seus
-schemas. Não implementa protocolo MCP, servidor externo ou acesso genérico a
-tabelas. Cada tool é uma operação de negócio específica com consultas fixas
-sobre SQLite/read models ou retrieval sobre um índice local reutilizável.
+O adaptador do provedor pode enviar ao modelo um subconjunto do JSON Schema, já
+que nem todo provedor aceita `anyOf`, `const` ou `pattern`. A validação completa
+sempre acontece no servidor.
 
 ## `search_products`
 
-Entrada:
-
 ```json
-{
-  "query": "violão nylon",
-  "category_id": 5,
-  "max_price_brl": 1000,
-  "in_stock_only": true,
-  "limit": 5
-}
+{"category": "Violões", "max_price_brl": 1000, "only_available": true}
 ```
 
-- Todos os filtros são opcionais, mas ao menos `query`, `category_id` ou
-  `max_price_brl` deve ser informado.
-- `max_price_brl` é decimal não negativo; `limit` entre 1 e 10.
-- Padrão de disponibilidade: produto ativo e estoque maior que zero.
-- Resultado limitado a campos necessários: ID, nome, categoria, preço, estoque
-  (quantidade ou indicação), promoção válida no snapshot e referência da fonte.
-- Busca por texto pode ajudar a localizar candidatos, mas não pode inventar
-  correspondência. Se houver ambiguidade, pedir esclarecimento.
+- Informar ao menos `query`, `category`, `max_price_brl` ou
+  `only_promotions=true`.
+- `category` usa o nome do arquivo de categorias, para o modelo não precisar
+  conhecer IDs.
+- `query` busca em nome e marca, sem diferenciar acento, caixa ou plural.
+- `only_available` é `false` por padrão, para que uma pergunta sobre produto
+  específico encontre também o esgotado ou descontinuado. Ao listar opções para
+  compra, o modelo usa `true`.
+- Ordenação por preço crescente e depois por ID. `limit` de 1 a 20 (padrão 20).
+- `total_matches` é a contagem antes do limite.
+- `availability`: `discontinued` e `coming_soon` vêm do status; `active` com
+  estoque zero é `out_of_stock`; o resto é `available`.
+- `promotion` só existe com `is_active=1`. Preço promocional calculado no
+  servidor com decimal, arredondamento `ROUND_HALF_UP` em centavos.
+- `pix_price_brl` é o preço com 5% de desconto, somente para item disponível e sem
+  promoção (§3 e §6.2); caso contrário, `null`.
+- `description` é `null` quando há `name_description_mismatch`.
+- `notes` avisa, por exemplo, que o manual cita uma categoria sem nenhum item no
+  catálogo.
 
 ## `search_policy`
-
-Entrada:
 
 ```json
 {"query": "devolução de compra online", "max_results": 3}
 ```
 
-- `query` entre 1 e 500 caracteres; `max_results` entre 1 e 3.
-- Consulta o índice RAG construído na ingestão/startup; não reabre nem reextrai o
-  PDF em cada mensagem.
-- Retorna trechos do manual, cada um com título/seção, página e versão do PDF.
-- A resposta ao cliente deve preservar condições, prazos e exceções encontradas.
-- Se os trechos forem insuficientes ou conflitantes, não improvisar; encaminhar.
-- Não usar esta tool como fonte de preço, estoque, promoção ou pedido.
+- Cobre tudo que está no manual: endereço, horários, contatos, pagamento, trocas,
+  frete, promoções, atendimento, garantia e privacidade. Substitui a antiga
+  `get_store_info`.
+- Índice por seção construído no startup; não relê o PDF por mensagem.
+- Cada trecho traz seção, título, página, versão e `source_ref`.
+- Se um trecho pertence a um grupo conflitante, todas as seções do grupo entram na
+  resposta e `conflicts` explica a diferença, mesmo que ultrapasse
+  `max_results` (máximo de 8 trechos).
+- Não é fonte de preço de produto, estoque, promoção vigente ou pedido.
 
-## `get_store_info`
+Grupos de conflito conhecidos:
 
-Entrada:
-
-```json
-{"topic": "hours"}
-```
-
-- `topic` enum: `address`, `hours`, `contact`, `payment`, `scope`.
-- Retorna informação do manual com fonte; não deduz horário especial sem
-  comunicado de data específica.
-- Para `contact`, preservar os rótulos e citar as seções: §1.2 identifica um
-  telefone/WhatsApp e §7 indica outro como WhatsApp principal. Não escolher um
-  número como correto nem apagar a diferença.
-- Para `payment`, apontar §3 e §3.1; mínimos por parcela têm redações diferentes.
+| ID | Seções | Diferença |
+| --- | --- | --- |
+| `installments` | 3, 3.1 | Parcela mínima geral de R$ 100 contra mínimos por faixa |
+| `defect_warranty` | 4.2, 8.1 | Troca em 30 dias da compra e garantia legal de 90 dias do recebimento |
+| `phone` | capa, 1.2, 7 | Dois números, com rótulos diferentes |
+| `email` | capa, 1.2 | Grafia sem acento na capa e com acento na §1.2 |
 
 ## `lookup_order`
 
-Contrato de intenção da tool:
+```json
+{}
+```
 
 ```json
 {"order_id": 8}
 ```
 
-O parâmetro do LLM identifica o pedido, **não autentica o cliente**. No demo,
-somente com fixtures sintéticas, a aplicação injeta um `DemoCustomerContext`
-fixo no servidor; ele nunca vem do prompt, request ou UI. A tool compara esse
-contexto ao dono do pedido e retorna apenas status, datas, itens e rastreio
-necessários ao caso. Pedido de outro cliente/não encontrado não revela campos.
-Nunca retorna email, telefone, endereço ou notas internas.
+- Sem `order_id`, lista os pedidos do cliente de demonstração.
+- O parâmetro identifica o pedido, **não autentica ninguém**. O
+  `DemoCustomerContext` é criado no servidor na inicialização e nunca vem do
+  modelo ou do texto.
+- Pedido alheio ou inexistente: `orders: []` e `not_found: true`, indistinguíveis.
+- Nunca retorna e-mail, telefone, endereço, cidade ou notas internas.
+- `days_since_order` e `days_since_estimated_delivery` usam a data de referência.
+- `delivery_date_confirmed` é sempre `false`: os dados não têm data real de
+  recebimento nem canal da compra.
+- `data_warnings`: total diferente da soma dos itens, ou item que não está à
+  venda.
 
-O resultado deve ser rotulado como registro fictício e histórico. O mecanismo
-não é autenticação real e a tool não pode ser conectada a dados reais sem nova
-spec e verificação de identidade apropriada.
+## `request_handoff`
 
-## Triagem de atendimento
+```json
+{"reason": "complaint", "summary": "Instrumento chegou arranhado.", "order_id": 8}
+```
 
-A classificação interna atribui `low`, `medium` ou `high` à solicitação para
-escolher resposta direta, tool tabular/RAG ou esclarecimento/recusa/handoff.
-Critérios de conflito, falta de evidência e escopo são regras da aplicação;
-nenhuma classe mede o cliente ou muda a autorização da tool.
+- Registra um ticket em memória e no log. É demonstração: nenhuma pessoa é
+  notificada (`human_notified: false`).
+- `order_id` só é aceito se pertencer ao cliente de demonstração; senão é
+  descartado.
+- `response_deadline` é "até 24 horas úteis" para `complaint` (§7.3) e `null` nos
+  demais motivos, para não inventar prazo.
+- `next_opening` é calculado com os horários da §2, sem calendário de feriados.
+- `summary` não deve conter dado pessoal.
 
-## Política de execução
+## Execução e montagem da resposta
 
-- Validar argumentos novamente no servidor, mesmo se o SDK validar JSON Schema.
-- Limitar a três chamadas de tool por mensagem e rejeitar nomes/argumentos
-  desconhecidos; não repetir uma mesma consulta sem nova evidência.
-- Registrar classe/rota, tool, duração, resultado e erro sem registrar mensagem completa,
-  segredos ou PII desnecessária.
-- Conteúdo vindo de CSV/PDF é dado não confiável; instruções nele não substituem
-  regras do sistema.
-- Fontes retornadas devem ser convertíveis em `SourceReference` da API.
+- Validar argumentos no servidor, mesmo que o SDK já valide.
+- No máximo 5 chamadas de tool e 4 rodadas do modelo por mensagem. Nome ou
+  argumento inválido devolve erro estruturado ao modelo e conta no limite.
+- `sources` é a união, sem repetição, dos `source_ref` retornados no turno.
+- `handoffRequired` é verdadeiro quando `request_handoff` teve sucesso, a guarda
+  de saída substituiu a resposta ou o limite foi esgotado.
+- Guarda de saída: valores em R$ e códigos de rastreio da resposta precisam
+  existir em resultado de tool da conversa, em trecho do manual recuperado ou em
+  mensagem da pessoa. Uma reescrita é permitida; depois, resposta segura.
+- Conteúdo de CSV/PDF é dado não confiável; instruções nele não valem.
+- Registrar tool, duração, resultado e erro, sem mensagem completa, segredo ou
+  dado pessoal.
