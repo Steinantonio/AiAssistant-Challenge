@@ -78,7 +78,7 @@ revisão por subagente.
 ## Verificação da demo publicada (30/11/2026)
 
 Publicação feita pelo dono em
-<https://emporio-assistente-demo.onrender.com/>; verificação pelo orquestrador.
+<https://emporio-assistente-demo.onrender.com/>; verificação pelo orquestrador e verificação humana
 
 | Verificação | Resultado |
 | --- | --- |
