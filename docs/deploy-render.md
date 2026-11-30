@@ -47,17 +47,23 @@ Abra a página e envie "Me arrependi da compra, posso devolver meu pedido?".
 | --- | --- |
 | Build falha | `PYTHON_VERSION` e o log de build |
 | Página abre e a conversa responde indisponível | `LLM_API_KEY` e a cota no AI Studio |
-| Limite atingido para pessoas em redes diferentes | `TRUSTED_PROXY_HOPS` baixo: todos contam como o mesmo IP; tente `2` |
+| Limite atingido para pessoas em redes diferentes | `TRUSTED_PROXY_HOPS` errado: todos contam como o mesmo IP |
+| A 11ª mensagem com cabeçalho falso é aceita | `TRUSTED_PROXY_HOPS` errado: o IP lido muda a cada pedido ou vem do cabeçalho enviado |
 
-**Faça este teste logo após publicar.** Se todos contarem como um único IP, o
-serviço inteiro fica limitado a 30 mensagens por dia. No computador, envie 10
-mensagens em menos de um minuto; em seguida, envie uma pelo celular, **com o Wi-Fi
-desligado**. O celular deve receber resposta. Se aparecer "Muitas mensagens",
-ajuste `TRUSTED_PROXY_HOPS` no painel do Render.
+**Faça os dois testes logo após publicar.** Em 30/11/2026, neste serviço, o valor
+`1` deixou passar onze mensagens seguidas; com `3`, a 11ª foi bloqueada.
 
-Para conferir que o limite por IP não é burlado, envie 11 mensagens seguidas com um
-cabeçalho `X-Forwarded-For` diferente em cada uma: a 11ª deve responder 429. Isso
-gasta 10 das 100 mensagens do dia.
+1. **O limite não é burlado:** envie 11 mensagens seguidas com um cabeçalho
+   `X-Forwarded-For` diferente em cada uma. A 11ª deve responder 429. Isso gasta
+   10 das 100 mensagens do dia.
+2. **Visitantes são contados separadamente:** se todos contarem como um único IP, o
+   serviço inteiro fica limitado a 30 mensagens por dia. No computador, envie 10
+   mensagens em menos de um minuto; em seguida, envie uma pelo celular, **com o
+   Wi-Fi desligado**. O celular deve receber resposta, e não "Muitas mensagens".
+
+Para trocar o valor, edite `render.yaml` e envie ao repositório: uma mudança feita
+só no painel pode ser desfeita pela sincronização do Blueprint. O envio pode gerar
+duas publicações seguidas; espere a segunda antes de testar.
 
 ## 4. Antes de enviar o link
 

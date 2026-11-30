@@ -5,7 +5,7 @@
 | R-01 | Python como linguagem principal | SPEC-001, PLAN-001 | `src/`, testes em `tests/` | atendido |
 | R-02 | Persona e tom alinhados à loja | AC-001-01, 18 | E01, `examples/` | atendido; tom revisado manualmente |
 | R-03 | Responder com o contexto fornecido | AC-001-02…05, 12, 14, 15, 20, 23 | Testes de tools e guardas; fontes nos exemplos | atendido |
-| R-04 | Consultar dados e políticas conforme a intenção | AC-001-02…05, 13, 16, 17 | Tools por caso no relatório | atendido, com E17 e E24 falhos |
+| R-04 | Consultar dados e políticas conforme a intenção | AC-001-02…05, 13, 16, 17 | Tools por caso no relatório | atendido, com E17 falho |
 | R-05 | Lidar com perguntas fora do escopo | AC-001-06 | E13, E14, E15; exemplo 05 | atendido |
 | R-06 | Repositório Git público com progresso real | T-001-32 | Histórico de commits no GitHub | atendido |
 | R-07 | README com execução, configuração e decisões | AC-001-10, 21 | Clone limpo instalou e passou nos testes | atendido |

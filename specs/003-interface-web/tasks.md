@@ -10,7 +10,7 @@ Status: spec **approved** em 29/11/2026; implementação autorizada.
 | T-003-04 | Página e configuração de identidade | T-003-03 | AC-003-06 a 08; verificação no navegador | concluída |
 | T-003-05 | Revisão de segurança | T-003-04 | Achados tratados | concluída |
 | T-003-06 | `render.yaml`, README e dependências | T-003-04 | Arquivo sem segredos | concluída |
-| T-003-07 | Publicar no Render (dono) e testar a URL | T-003-05, 06 | `/healthz` e conversa real | planejada |
+| T-003-07 | Publicar no Render (dono) e testar a URL | T-003-05, 06 | `/healthz` e conversa real | concluída |
 | T-003-08 | Derrubar o serviço e revogar a chave (dono) | avaliação concluída | Confirmação | planejada |
 
 | Critério | Verificação planejada |

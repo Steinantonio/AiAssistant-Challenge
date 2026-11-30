@@ -158,9 +158,37 @@ evals/             casos, executor e gravador das conversas
 | Provedor | API compatível com a da OpenAI, sem fallback automático | Quem avalia usa a própria chave; trocar de provedor é decisão explícita |
 | Interface | CLI e página web sobre o mesmo caso de uso | A CLI veio primeiro; a web permite testar sem instalar |
 | Histórico | Em memória, últimas 10 mensagens | Permite continuidade; nada é gravado |
-| Persona e prompt | Mozart; tom do manual §7.1; prompt versionado em código | Ver [estratégia](docs/prompt-strategy.md) |
+| Persona e prompt | Mozart, com prompt versionado em código | Tom pedido pelo manual §7.1; ver [estratégia de prompt](#estratégia-de-prompt) |
 | Arquitetura | Clean Architecture pequena, camadas verificadas por `import-linter` | Regras testáveis sem rede nem modelo |
 | Processo | SDD + AI-DLC | Spec, contratos e critérios antes do código |
+
+### Estratégia de prompt
+
+Um system prompt único, em
+[`prompt.py`](src/emporio_assistant/application/prompt.py) (versão 5), com um
+princípio: **o prompt orienta; o que não pode falhar é garantido em código**.
+
+| Escolha | Por quê |
+| --- | --- |
+| Blocos por assunto: persona, escopo, consultas, evidência, devolução, encaminhamento e segurança | Cada falha tem um lugar identificável para ser corrigida |
+| Contexto do turno gerado pelo servidor: data e hora, loja aberta ou próximo horário e primeiro nome | O modelo não calcula o horário da loja nem decide quem é a pessoa |
+| Manual consultado por seção, sem ir inteiro no prompt | A resposta cita a seção e recebe o aviso de conflito |
+| Sem conversas de exemplo (few-shot) | As correções entraram como instruções específicas ou como código |
+| Temperatura 0,2 e as últimas 10 mensagens | Menos variação, com continuidade |
+
+O prompt evoluiu conforme os erros observados com o modelo real:
+
+| Ajuste | Problema observado | Correção |
+| --- | --- | --- |
+| v2 | Inventou dois violões como substitutos | O servidor passou a devolver os substitutos |
+| v3 | Informou um prazo de devolução errado e negou item por categoria errada | Guarda de datas, busca sem a categoria e instrução |
+| v4 | Anunciava a consulta sem chamar a tool | Instrução para chamar antes de responder |
+| v5 | Recusa pouco explícita, rótulos do manual trocados e status em inglês | Instruções específicas |
+| Código | Afirmou ter registrado um encaminhamento sem registrar | O servidor passou a exigir o registro |
+
+Os casos da avaliação orientaram esses ajustes, então o resultado não mede
+perguntas inéditas. Mais detalhes em
+[estratégia de persona e prompt](docs/prompt-strategy.md).
 
 ### O que não fica a cargo do modelo
 

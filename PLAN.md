@@ -38,22 +38,23 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 - `.env` local criado e ignorado pelo Git.
 - Repositório público em https://github.com/Steinantonio/AiAssistant-Challenge; enviar cada commit.
 
-- Aplicação implementada (waves 1 a 4): CLI, 234 testes, ruff e import-linter
-  passando.
-- Avaliação no código final: 22 de 24, casos críticos aprovados.
-- 5 conversas em `examples/`; clone limpo conferido.
-
-- SPEC-002 implementada; SPEC-003 implementada, falta publicar.
+- Aplicação implementada: CLI e web, 283 testes, ruff e import-linter passando.
+- Avaliação após a SPEC-002: 23 de 24, casos críticos aprovados.
+- 5 conversas em `examples/`.
+- SPEC-002 implementada; SPEC-003 publicada em
+  https://emporio-assistente-demo.onrender.com/ e conferida em 30/11
+  (`docs/ai/003-implementation-log.md`).
 
 ## Próximos passos
 
-1. Publicar a demo (`docs/deploy-render.md`) e testar a URL.
-2. Pôr o link no README e enviar o e-mail antes de 01/12 às 23:59.
-3. Sem aceite da web até 01/12 às 12:00, entregar sem o link.
-4. Depois do prazo, não alterar o repositório; após a avaliação, derrubar o serviço
+1. Testar o limite pelo celular, em outra rede (`docs/deploy-render.md`).
+2. Pôr o link da demo no README e concluir a SPEC-003.
+3. Enviar o e-mail antes de 01/12 às 18:00.
+4. Sem o teste do celular até 01/12 às 12:00, entregar sem o link no README.
+5. Depois do prazo, não alterar o repositório; após a avaliação, derrubar o serviço
    e revogar a chave.
 
 ## Pendências e riscos
 
 - Variação do modelo e cota do plano gratuito.
-- Limite por visitante (30 por dia) depende da leitura correta do IP no Render.
+- Falta confirmar que visitantes de redes diferentes são contados separadamente.
