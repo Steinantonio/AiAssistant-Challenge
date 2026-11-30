@@ -7,6 +7,7 @@ const SLOW_AFTER_MS = 8000;
 const element = (id) => document.getElementById(id);
 
 const ui = {
+  chat: document.querySelector(".chat"),
   messages: element("messages"),
   status: element("status"),
   suggestions: element("suggestions"),
@@ -101,6 +102,19 @@ function startConversation() {
       return button;
     }),
   );
+}
+
+// O clique precisa ser percebido mesmo quando a conversa ainda está vazia.
+function restart() {
+  if (!state.config) return;
+  startConversation();
+  ui.input.value = "";
+  updateCounter();
+  ui.status.textContent = `Nova conversa iniciada com ${state.persona.label}.`;
+  ui.chat.classList.remove("restarted");
+  void ui.chat.offsetWidth; // permite repetir a animação
+  ui.chat.classList.add("restarted");
+  ui.input.focus();
 }
 
 async function submit(raw) {
@@ -210,6 +224,6 @@ ui.input.addEventListener("keydown", (event) => {
   }
 });
 ui.input.addEventListener("input", () => state.config && updateCounter());
-ui.restart.addEventListener("click", () => state.config && startConversation());
+ui.restart.addEventListener("click", restart);
 
 load();

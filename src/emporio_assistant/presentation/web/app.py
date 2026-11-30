@@ -91,8 +91,9 @@ def create_app(
                 _log.error("falha inesperada: %s", type(error).__name__)
                 response = _error(500, "internal_error", "Não foi possível processar o pedido.")
         response.headers.update(SECURITY_HEADERS)
-        if request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store"
+        # A página é revalidada a cada acesso, para uma publicação nova valer na hora.
+        api = request.url.path.startswith("/api/")
+        response.headers["Cache-Control"] = "no-store" if api else "no-cache"
         return response
 
     @app.exception_handler(RequestValidationError)

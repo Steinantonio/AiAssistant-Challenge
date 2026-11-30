@@ -282,3 +282,11 @@ def test_daily_visitor_limit_returns_429_without_calling_the_model(web):
     assert [r.status_code for r in responses] == [200, 200, 429]
     assert responses[-1].json()["code"] == "rate_limited"
     assert len(llm.requests) == 2
+
+
+@pytest.mark.parametrize(
+    ("path", "policy"), [("/", "no-cache"), ("/app.js", "no-cache"), ("/api/v1/config", "no-store")]
+)
+def test_page_is_revalidated_and_api_is_never_stored(web, path, policy):
+    client, _ = web()
+    assert client.get(path).headers["cache-control"] == policy

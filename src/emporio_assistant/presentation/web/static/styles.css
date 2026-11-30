@@ -84,6 +84,14 @@ button.ghost, .suggestions button { background: var(--surface); color: var(--tex
   border-radius: 12px;
   padding: 12px;
 }
+.chat.restarted { animation: restarted 0.7s ease-out; }
+@keyframes restarted {
+  from { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+  to { border-color: var(--border); box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat.restarted { animation: none; }
+}
 .messages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .message { max-width: 88%; border-radius: 12px; padding: 8px 12px; overflow-wrap: anywhere; }
 .message p { margin: 0 0 6px; }
