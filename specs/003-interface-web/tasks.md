@@ -18,7 +18,7 @@ Status: spec **approved** em 29/11/2026; implementação autorizada.
 | AC-003-01 | `test_chat_returns_server_built_reply` |
 | AC-003-02 | `test_only_listed_personas_and_no_customer_id` |
 | AC-003-03 | `test_errors_follow_contract_and_never_422` |
-| AC-003-04 | `test_rate_limit_per_ip_and_daily_cap` |
+| AC-003-04 | `test_rate_limit_per_ip_and_daily_cap`, `test_one_visitor_cannot_use_more_than_30_per_day` |
 | AC-003-05 | `test_sessions_expire_and_are_bounded` |
 | AC-003-06 | `test_security_headers`, `test_page_uses_only_own_resources_and_never_injects_html` e verificação no navegador (29/11) |
 | AC-003-07 | Verificação no navegador em 29/11: computador, celular, temas claro e escuro |

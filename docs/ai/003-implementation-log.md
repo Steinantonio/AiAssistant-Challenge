@@ -72,3 +72,5 @@ revisão por subagente.
 - Revisão de segurança: aprovada, sem achado médio ou grave. Corrigidos o formato
   de erro em rota inexistente e o crescimento da lista de tickets. Mantido o
   contador de tickets compartilhado, que revela apenas quantos registros houve.
+- Após a revisão, decisão humana: limite de 30 mensagens por dia por IP, para um
+  visitante não esgotar o teto do serviço.

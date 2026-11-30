@@ -48,7 +48,8 @@ paths:
         O navegador envia no máximo a chave de uma persona fictícia da lista do
         servidor, nunca um ID de cliente. A persona fica presa à conversa. Fontes e
         encaminhamento são montados pelo servidor. Limites de 10 mensagens por
-        minuto por IP e 100 por dia no serviço, em uma única instância. Payload
+        minuto e 30 por dia por IP, e 100 por dia no serviço, em uma única
+        instância. Payload
         inválido responde 400, não 422.
       requestBody:
         required: true

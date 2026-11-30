@@ -94,7 +94,7 @@ fictícios; o navegador envia só a chave da persona.
 | Item | Como funciona |
 | --- | --- |
 | API | `GET /healthz`, `GET /api/v1/config` e `POST /api/v1/chat` ([contrato](docs/contracts/openapi.yaml)) |
-| Proteção | 10 mensagens por minuto por IP e 100 por dia; conversas expiram em 30 minutos |
+| Proteção | Por IP, 10 mensagens por minuto e 30 por dia; no serviço, 100 por dia; conversas expiram em 30 minutos |
 | Identidade | Nome, cores, personas e sugestões em [`config/ui.json`](config/ui.json) |
 | Reuso | HTML, CSS e JavaScript sem build, dependentes apenas do contrato |
 
@@ -225,8 +225,8 @@ Detalhes no [registro de implementação](docs/ai/003-implementation-log.md).
   não encontrar a seção.
 - Promoções não têm vigência; datas de entrega e canal de compra são sintéticos.
 - Cotas de plano gratuito podem causar indisponibilidade (resposta segura).
-- Na web, os limites ficam em memória e zeram quando o serviço reinicia; um
-  visitante pode consumir sozinho o teto do dia. A demo roda em uma instância.
+- Na web, os limites ficam em memória e zeram quando o serviço reinicia; quatro
+  endereços diferentes ainda esgotam o teto do dia. A demo roda em uma instância.
 
 ## Com mais tempo
 

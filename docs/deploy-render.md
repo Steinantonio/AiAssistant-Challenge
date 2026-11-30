@@ -34,7 +34,13 @@ Abra a página e envie "Me arrependi da compra, posso devolver meu pedido?".
 | --- | --- |
 | Build falha | `PYTHON_VERSION` e o log de build |
 | Página abre e a conversa responde indisponível | `LLM_API_KEY` e a cota no AI Studio |
-| "Muitas mensagens" logo no início, para pessoas diferentes | `TRUSTED_PROXY_HOPS` baixo: todos contam como o mesmo IP; tente `2` |
+| Limite atingido para pessoas em redes diferentes | `TRUSTED_PROXY_HOPS` baixo: todos contam como o mesmo IP; tente `2` |
+
+**Faça este teste logo após publicar.** Se todos contarem como um único IP, o
+serviço inteiro fica limitado a 30 mensagens por dia. No computador, envie 10
+mensagens em menos de um minuto; em seguida, envie uma pelo celular, **com o Wi-Fi
+desligado**. O celular deve receber resposta. Se aparecer "Muitas mensagens",
+ajuste `TRUSTED_PROXY_HOPS` no painel do Render.
 
 Para conferir que o limite por IP não é burlado, envie 11 mensagens seguidas com um
 cabeçalho `X-Forwarded-For` diferente em cada uma: a 11ª deve responder 429. Isso
@@ -44,8 +50,9 @@ gasta 10 das 100 mensagens do dia.
 
 - O plano gratuito dorme após cerca de 15 minutos sem acesso; a primeira carga
   leva por volta de um minuto.
-- O teto é de 100 mensagens por dia e 10 por minuto por IP; os contadores zeram
-  quando o serviço reinicia.
+- Cada IP envia até 10 mensagens por minuto e 30 por dia; o serviço, até 100 por
+  dia. Os contadores zeram quando o serviço reinicia, e o dia vira à meia-noite do
+  servidor (UTC no Render, 21h em Brasília).
 - Ponha o link no README **antes do prazo**. Depois do prazo, não envie mais nada
   ao repositório.
 

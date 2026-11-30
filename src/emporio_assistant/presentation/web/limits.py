@@ -3,7 +3,7 @@
 import secrets
 import threading
 import time
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
@@ -11,6 +11,7 @@ from datetime import date
 from ...application.answer_message import Conversation
 
 PER_MINUTE = 10
+PER_CLIENT_PER_DAY = 30  # um visitante não consome sozinho o teto do serviço
 DAILY_CAP = 100  # teto máximo aprovado; a configuração só pode reduzir
 SESSION_TTL_SECONDS = 30 * 60
 MAX_SESSIONS = 200
@@ -24,9 +25,13 @@ class RateLimiter:
         per_minute: int = PER_MINUTE,
         monotonic: Callable[[], float] = time.monotonic,
         today: Callable[[], date] = date.today,
+        per_client_per_day: int = PER_CLIENT_PER_DAY,
     ) -> None:
         self.daily_cap = min(daily_cap, DAILY_CAP)
         self._per_minute = per_minute
+        self._per_client_per_day = per_client_per_day
+        # Só mensagens aceitas entram: o teto do serviço limita o tamanho.
+        self._used_by_client: Counter[str] = Counter()
         self._monotonic = monotonic
         self._today = today
         self._recent: dict[str, deque[float]] = {}
@@ -40,8 +45,14 @@ class RateLimiter:
             now = self._monotonic()
             if self._today() != self._day:
                 self._day, self._used_today = self._today(), 0
+                self._used_by_client.clear()
             if self._used_today >= self.daily_cap:
                 return "O limite diário da demonstração foi atingido. Volte amanhã."
+            if self._used_by_client[client] >= self._per_client_per_day:
+                return (
+                    f"Você atingiu o limite de {self._per_client_per_day} mensagens por dia "
+                    "desta demonstração. Volte amanhã."
+                )
             if len(self._recent) >= _MAX_TRACKED_CLIENTS:
                 self._recent = {k: v for k, v in self._recent.items() if v and now - v[-1] < 60}
             times = self._recent.setdefault(client, deque())
@@ -51,6 +62,7 @@ class RateLimiter:
                 return "Muitas mensagens em pouco tempo. Aguarde um minuto."
             times.append(now)
             self._used_today += 1
+            self._used_by_client[client] += 1
             return None
 
 

@@ -56,8 +56,9 @@ Aprovar a spec aprova essa exceção. A alternativa é um cliente fixo.
 
 ### AC-003-04 — Proteção da cota [det]
 - **Given** o serviço público
-- **When** um IP passa de 10 mensagens por minuto ou o serviço passa do teto diário
-  de 100 mensagens (a configuração pode reduzir, nunca ultrapassar 100)
+- **When** um IP passa de 10 mensagens por minuto ou de 30 por dia, ou o serviço
+  passa do teto diário de 100 mensagens (a configuração pode reduzir o teto, nunca
+  ultrapassar 100)
 - **Then** responde `429` sem chamar o modelo; o IP vem do cabeçalho encaminhado
   somente quando o proxy confiável está configurado.
 
@@ -110,6 +111,8 @@ Aprovar a spec aprova essa exceção. A alternativa é um cliente fixo.
 | Risco | Mitigação |
 | --- | --- |
 | Uso do link por terceiros esgota a cota | Limites, teto diário e chave descartável |
+| Um visitante consome o teto e bloqueia o avaliador | Limite de 30 por dia por IP; quatro IPs ainda esgotam o dia |
+| Proxy mal configurado faz todos parecerem um IP | O serviço inteiro ficaria em 30 por dia: conferir após publicar |
 | Contadores em memória zeram quando o serviço reinicia ou dorme | Chave sem faturamento: o pior caso é esgotar a cota |
 | Plano gratuito do provedor pode usar o conteúdo enviado | Só dados fictícios e aviso na página |
 | Serviço dorme após inatividade | Aviso na página e no README |
@@ -125,3 +128,4 @@ conferidas nas contas.
 | --- | --- | --- | --- |
 | 2026-11-29 | 1 | Draft | UI e publicação pedidas para a avaliação |
 | 2026-11-29 | 1 | Status `approved`; teto diário de 100 | Decisão na aprovação |
+| 2026-11-29 | 1 | Limite de 30 mensagens por dia por IP | Decisão após a revisão de segurança |

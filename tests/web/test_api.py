@@ -168,7 +168,7 @@ def test_daily_cap_never_exceeds_100_and_resets_next_day():
     days = [date(2026, 3, 25)]
     limiter = RateLimiter(daily_cap=500, per_minute=1000, today=lambda: days[0])
     assert limiter.daily_cap == 100
-    assert sum(limiter.refusal("a") is None for _ in range(150)) == 100
+    assert sum(limiter.refusal(f"visitante-{n % 10}") is None for n in range(150)) == 100
     days[0] = date(2026, 3, 26)
     assert limiter.refusal("a") is None
 
@@ -256,3 +256,29 @@ def test_unknown_api_routes_follow_the_error_format(web, method, path, status):
     response = client.request(method, path)
     assert response.status_code == status
     assert set(response.json()) == {"code", "message"}
+
+
+def test_one_visitor_cannot_use_more_than_30_per_day():
+    days = [date(2026, 3, 25)]
+    limiter = RateLimiter(per_minute=1000, today=lambda: days[0])
+    assert sum(limiter.refusal("a") is None for _ in range(40)) == 30
+    assert "30 mensagens por dia" in limiter.refusal("a")
+    assert limiter.refusal("b") is None  # os demais continuam atendidos
+    days[0] = date(2026, 3, 26)
+    assert limiter.refusal("a") is None
+
+
+def test_refused_messages_do_not_count_against_the_service_cap():
+    limiter = RateLimiter(daily_cap=3, per_minute=1000, per_client_per_day=1)
+    assert [limiter.refusal("a") is None for _ in range(5)] == [True, False, False, False, False]
+    assert limiter.refusal("b") is None and limiter.refusal("c") is None
+    assert "limite diário" in limiter.refusal("d")
+
+
+def test_daily_visitor_limit_returns_429_without_calling_the_model(web):
+    limiter = RateLimiter(per_client_per_day=2)
+    client, llm = web(*[say("ok")] * 2, limiter=limiter)
+    responses = [ask(client) for _ in range(3)]
+    assert [r.status_code for r in responses] == [200, 200, 429]
+    assert responses[-1].json()["code"] == "rate_limited"
+    assert len(llm.requests) == 2

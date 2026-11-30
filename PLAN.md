@@ -56,4 +56,4 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 ## Pendências e riscos
 
 - Variação do modelo e cota do plano gratuito.
-- Um visitante pode consumir o teto diário.
+- Limite por visitante (30 por dia) depende da leitura correta do IP no Render.

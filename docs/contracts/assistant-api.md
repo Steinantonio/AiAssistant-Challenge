@@ -25,7 +25,8 @@ semânticas que não devem ficar implícitas na implementação.
   conversa existente responde `400`.
 - A resposta traz texto, referências de fonte e `handoffRequired`, montados como
   em `agent-tools.md`.
-- Limite de 10 mensagens por minuto por IP e teto de 100 por dia no serviço,
+- Limites de 10 mensagens por minuto e 30 por dia por IP, e teto de 100 por dia
+  no serviço,
   contados em memória: reiniciar a instância zera os contadores. Atrás de proxy,
   o IP vem de `X-Forwarded-For`, contando de trás para frente o número de saltos
   configurado em `TRUSTED_PROXY_HOPS`; com `0`, o cabeçalho é ignorado.
