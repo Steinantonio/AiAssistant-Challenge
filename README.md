@@ -281,7 +281,10 @@ Detalhes no [registro de implementação](docs/ai/003-implementation-log.md).
 3. Outra loja por configuração (persona, regras, manual) e resposta em streaming.
 4. Identificação real do cliente e entrega do encaminhamento (WhatsApp ou CRM).
 5. Calendário de feriados e vigência das promoções.
-6. Integração contínua e métricas de custo e latência.
+6. Verificação de tipos com `mypy` ou `pyright`: as anotações ajudam na leitura,
+   mas hoje nenhuma ferramenta confere se estão corretas.
+7. Integração contínua, porque testes e verificações hoje rodam à mão.
+8. Métricas de custo e latência.
 
 ## Uso de assistentes de código
 
