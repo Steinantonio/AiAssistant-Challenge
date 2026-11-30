@@ -1,6 +1,7 @@
 # Tasks — SPEC-003
 
-Status: spec **approved** em 29/11/2026; implementação autorizada.
+Status: spec **implemented** em 30/11/2026. Resta derrubar o serviço após a
+avaliação (T-003-08).
 
 | ID | Task | Depende de | Prova | Estado |
 | --- | --- | --- | --- | --- |
@@ -23,5 +24,5 @@ Status: spec **approved** em 29/11/2026; implementação autorizada.
 | AC-003-06 | `test_security_headers`, `test_page_uses_only_own_resources_and_never_injects_html` e verificação no navegador (29/11) |
 | AC-003-07 | Verificação no navegador em 29/11: computador, celular, temas claro e escuro |
 | AC-003-08 | `test_branding_comes_from_configuration` |
-| AC-003-09 | Verificação manual `render_smoke` |
+| AC-003-09 | Verificação manual `render_smoke` em 30/11 (`docs/ai/003-implementation-log.md`) |
 | AC-003-10 | Suíte atual sem variáveis da web |

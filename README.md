@@ -5,6 +5,8 @@ Empório da Música, em Campo Grande/MS. O **Mozart** responde sobre instrumento
 preços, promoções, pedidos e políticas, consulta a fonte certa, cita de onde tirou
 a resposta e encaminha o que não deve decidir sozinho.
 
+- **Demo online (temporária):** <https://emporio-assistente-demo.onrender.com/>
+  ([detalhes](#demo-online)); a primeira carga pode levar cerca de um minuto
 - **Conversas de exemplo:** [`examples/`](examples/)
 - **Avaliação com o modelo real:** [relatório](docs/evaluation-report.md)
 - **Interface web:** [como rodar](#interface-web) e [como publicar](docs/deploy-render.md)
@@ -81,6 +83,21 @@ A chave do Gemini é criada em <https://aistudio.google.com/apikey>; a do Groq, 
 | 2 | "Meu violão chegou arranhado, quero reclamar" | Registro e encaminhamento |
 
 ## Interface web
+
+### Demo online
+
+<https://emporio-assistente-demo.onrender.com/> permite testar sem instalar.
+
+- É **temporária**: roda no plano gratuito do Render e será removida após a
+  avaliação.
+- Depois de um tempo sem acesso o serviço dorme; a primeira carga pode levar cerca
+  de um minuto.
+- Os dados são fictícios e a data de referência é 25/03/2026. Não digite dados
+  pessoais.
+- Há limites de mensagens (tabela abaixo). Muitas mensagens seguidas também podem
+  esgotar a cota gratuita do modelo, e a resposta vira "indisponível".
+
+### Como rodar a página
 
 Página de chat sobre o mesmo agente, com os mesmos requisitos e o mesmo `.env`:
 

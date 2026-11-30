@@ -47,14 +47,10 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 
 ## Próximos passos
 
-1. Testar o limite pelo celular, em outra rede (`docs/deploy-render.md`).
-2. Pôr o link da demo no README e concluir a SPEC-003.
-3. Enviar o e-mail antes de 01/12 às 18:00.
-4. Sem o teste do celular até 01/12 às 12:00, entregar sem o link no README.
-5. Depois do prazo, não alterar o repositório; após a avaliação, derrubar o serviço
+1. Enviar o e-mail com o link do repositório antes de 01/12 às 18:00.
+2. Depois do envio, não alterar o repositório; após a avaliação, derrubar o serviço
    e revogar a chave.
 
 ## Pendências e riscos
 
 - Variação do modelo e cota do plano gratuito.
-- Falta confirmar que visitantes de redes diferentes são contados separadamente.

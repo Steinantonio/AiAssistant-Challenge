@@ -87,6 +87,7 @@ Publicação feita pelo dono em
 | 9 conversas pela URL: catálogo, arrependimento com continuidade, compra na loja física, conflito de parcelamento, reclamação, saxofone, fora de escopo e pedido alheio | Fontes e encaminhamento coerentes; como no E17, a resposta sobre saxofone omitiu o tenor esgotado |
 | Limite por IP com `TRUSTED_PROXY_HOPS=1` | **Falhou:** a 11ª mensagem foi aceita |
 | Limite por IP com `3` e um `X-Forwarded-For` diferente por mensagem | A 11ª respondeu 429 |
+| Com o computador no limite, mensagem do celular em dados móveis, na mesma janela de um minuto | Resposta normal (observada pelo dono): redes diferentes são contadas separadamente |
 | Rajadas de mensagens | Parte respondeu "indisponível"; causa provável, o limite por minuto do plano gratuito do provedor |
 
 O padrão `1` do Blueprint veio de uma suposição sobre o proxy que os testes locais

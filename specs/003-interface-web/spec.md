@@ -1,7 +1,8 @@
 # SPEC-003 — Interface web e publicação temporária
 
 - **Versão:** 1
-- **Status:** approved — OK explícito em 29/11/2026
+- **Status:** implemented — aprovada em 29/11/2026; publicação conferida em
+  30/11/2026
 - **Substitui:** AC-001-09 da SPEC-001
 - **Contratos afetados:** `docs/contracts/openapi.yaml` e `assistant-api.md`
 
@@ -129,3 +130,4 @@ conferidas nas contas.
 | 2026-11-29 | 1 | Draft | UI e publicação pedidas para a avaliação |
 | 2026-11-29 | 1 | Status `approved`; teto diário de 100 | Decisão na aprovação |
 | 2026-11-29 | 1 | Limite de 30 mensagens por dia por IP | Decisão após a revisão de segurança |
+| 2026-11-30 | 1 | Status `implemented` | Demo publicada e conferida; ver `docs/ai/003-implementation-log.md` |

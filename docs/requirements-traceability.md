@@ -12,7 +12,7 @@
 | R-08 | Limitações e uso de assistentes de código | README, `docs/ai/` | Seções e registros 000–003 | atendido |
 | R-09 | De 3 a 5 conversas de exemplo | AC-001-10 | 5 arquivos em `examples/` | atendido |
 | R-10 | Ao menos uma conversa não trivial | AC-001-16 | Exemplo 02: pedido, política e prazo | atendido |
-| R-11 | UI e deploy no Render (meta do projeto, extra) | SPEC-003 | `tests/web/`, verificação no navegador | UI atendida; publicação pendente |
+| R-11 | UI e deploy no Render (meta do projeto, extra) | SPEC-003 | `tests/web/`, verificação no navegador e na URL pública | atendido; demo temporária |
 | R-12 | Catálogo extensível por dados (meta do projeto, extra) | SPEC-002 | `test_catalog_extension.py`, guia | atendido |
 
 R-11 e R-12 não são exigências do PDF. Clean Architecture, Medallion, SDD/AI-DLC, guardas no
