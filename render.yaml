@@ -1,5 +1,8 @@
-# Demo temporária no plano gratuito do Render (SPEC-003). Sem segredos neste arquivo:
-# LLM_API_KEY é informada no painel. Passo a passo em docs/deploy-render.md.
+# Blueprint da demo temporária no plano gratuito do Render (SPEC-003).
+#
+# NUNCA escreva a chave de API neste arquivo: o repositório é público.
+# `sync: false` faz o Render pedir LLM_API_KEY no painel, na criação do Blueprint.
+# Passo a passo em docs/deploy-render.md.
 services:
   - type: web
     name: emporio-assistente-demo

@@ -1,6 +1,6 @@
 # Dependências e ferramentas — guia rápido
 
-Para quem está conhecendo Python. Versões instaladas em 29/11/2026.
+O que cada dependência faz no projeto. Versões instaladas em 29/11/2026.
 
 ## Como o ambiente funciona
 

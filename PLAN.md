@@ -20,8 +20,8 @@ Brasília), com meta interna de 20:00. Nada muda no repositório depois do prazo
 - Correções e dados sintéticos em `data/curated/`, sem editar os originais
   (`docs/data-treatment.md`).
 - Persona "Mozart".
-- Dependências podem ser baixadas do PyPI num `.venv`; cada uma será explicada em
-  documento curto, para estudo de Python.
+- Dependências baixadas do PyPI num `.venv`; cada uma é explicada em
+  `docs/dependencies.md`.
 - Commits publicados com o e-mail pessoal.
 - Fluxo `orquestrar`, tamanho G, com poucos subagentes: tasks pequenas feitas
   diretamente, revisão independente ao final.

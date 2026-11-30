@@ -14,11 +14,24 @@ Sem faturamento, o pior caso de abuso é esgotar a cota, sem cobrança.
 
 ## 2. Criar o serviço
 
-1. No [painel do Render](https://dashboard.render.com), escolha **New** e depois
-   **Blueprint**.
-2. Conecte o GitHub e selecione `Steinantonio/AiAssistant-Challenge`.
-3. O Render lê o `render.yaml`. Quando pedir `LLM_API_KEY`, cole a chave nova.
-4. Confirme o plano gratuito e aplique.
+O Blueprint é o arquivo [`render.yaml`](../render.yaml), na raiz do repositório.
+**Não escreva a chave nele:** o repositório é público.
+
+1. No [painel do Render](https://dashboard.render.com), clique em **New** e depois
+   em **Blueprint**.
+2. Clique em **Connect** ao lado de `Steinantonio/AiAssistant-Challenge`.
+3. Dê um nome ao Blueprint e mantenha a branch `main`.
+4. Quando o formulário pedir `LLM_API_KEY`, cole a chave nova.
+5. Revise a lista de mudanças e clique em **Deploy Blueprint**.
+
+O Render pede o valor **somente na criação**. Para preencher ou trocar depois, abra
+o serviço, vá em **Environment**, edite `LLM_API_KEY` e salve.
+
+Cada envio à branch `main` publica uma nova versão e zera os contadores.
+
+Campos conferidos na
+[referência de Blueprints](https://render.com/docs/blueprint-spec) e na página de
+[versão do Python](https://render.com/docs/python-version).
 
 ## 3. Conferir
 
