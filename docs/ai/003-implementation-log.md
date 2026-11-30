@@ -7,9 +7,9 @@ Claude Code (Claude Sonnet 5.5) como orquestrador, com poucos subagentes:
 | Etapa | Quem fez | Como foi conferido |
 | --- | --- | --- |
 | Plano de tasks | subagente planejador | Leitura pelo orquestrador e aprovação humana |
-| Estrutura, domínio, guarda, tools, dispatcher, orquestração, adaptador, CLI, avaliação | orquestrador | Testes, ruff e import-linter |
+| Estrutura, domínio, guarda, tools, dispatcher, orquestração, adaptador, CLI, avaliação | orquestrador | Testes, ruff e import-linter e aprovação humana |
 | `data/curated/`, carga, relatório, extração do manual e índice | subagente implementador | Suíte completa, relatório de dados, leitura do índice e dos dados sintéticos, originais sem alteração |
-| Avaliação e correções | orquestrador | Modelo real e leitura manual das respostas |
+| Avaliação e correções | orquestrador | Modelo real e leitura manual das respostas | Aprovação humana
 
 Decisões humanas: aprovação da spec e do plano, menos subagentes, falha do
 provedor sinaliza encaminhamento, tratamento de dados e nome da persona.
